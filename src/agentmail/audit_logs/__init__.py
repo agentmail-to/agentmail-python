@@ -10,23 +10,27 @@ if typing.TYPE_CHECKING:
         AuditLog,
         AuditLogActor,
         AuditLogChangeValue,
+        AuditLogChangeValues,
         AuditLogChanges,
         AuditLogError,
         AuditLogEventId,
         AuditLogRequest,
         AuditLogTarget,
         ListAuditLogsResponse,
+        NullableAuditLogChangeValue,
     )
 _dynamic_imports: typing.Dict[str, str] = {
     "AuditLog": ".types",
     "AuditLogActor": ".types",
     "AuditLogChangeValue": ".types",
+    "AuditLogChangeValues": ".types",
     "AuditLogChanges": ".types",
     "AuditLogError": ".types",
     "AuditLogEventId": ".types",
     "AuditLogRequest": ".types",
     "AuditLogTarget": ".types",
     "ListAuditLogsResponse": ".types",
+    "NullableAuditLogChangeValue": ".types",
 }
 
 
@@ -55,10 +59,12 @@ __all__ = [
     "AuditLog",
     "AuditLogActor",
     "AuditLogChangeValue",
+    "AuditLogChangeValues",
     "AuditLogChanges",
     "AuditLogError",
     "AuditLogEventId",
     "AuditLogRequest",
     "AuditLogTarget",
     "ListAuditLogsResponse",
+    "NullableAuditLogChangeValue",
 ]

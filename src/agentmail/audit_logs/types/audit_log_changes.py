@@ -5,7 +5,7 @@ import typing
 import pydantic
 from ...core.pydantic_utilities import IS_PYDANTIC_V2
 from ...core.unchecked_base_model import UncheckedBaseModel
-from .audit_log_change_value import AuditLogChangeValue
+from .audit_log_change_values import AuditLogChangeValues
 
 
 class AuditLogChanges(UncheckedBaseModel):
@@ -18,12 +18,7 @@ class AuditLogChanges(UncheckedBaseModel):
     Names of the fields the change set.
     """
 
-    values: typing.Optional[typing.Dict[str, typing.Optional[AuditLogChangeValue]]] = pydantic.Field(default=None)
-    """
-    New value of each changed field that is a flag or one of a fixed set of values, such as
-    `suspended`, `status`, or `enabled`, keyed by field name. `null` means the field was
-    cleared. Other fields, including free text and secrets, appear in `fields` only.
-    """
+    values: typing.Optional[AuditLogChangeValues] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

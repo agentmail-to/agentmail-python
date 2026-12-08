@@ -9,22 +9,26 @@ if typing.TYPE_CHECKING:
     from .audit_log import AuditLog
     from .audit_log_actor import AuditLogActor
     from .audit_log_change_value import AuditLogChangeValue
+    from .audit_log_change_values import AuditLogChangeValues
     from .audit_log_changes import AuditLogChanges
     from .audit_log_error import AuditLogError
     from .audit_log_event_id import AuditLogEventId
     from .audit_log_request import AuditLogRequest
     from .audit_log_target import AuditLogTarget
     from .list_audit_logs_response import ListAuditLogsResponse
+    from .nullable_audit_log_change_value import NullableAuditLogChangeValue
 _dynamic_imports: typing.Dict[str, str] = {
     "AuditLog": ".audit_log",
     "AuditLogActor": ".audit_log_actor",
     "AuditLogChangeValue": ".audit_log_change_value",
+    "AuditLogChangeValues": ".audit_log_change_values",
     "AuditLogChanges": ".audit_log_changes",
     "AuditLogError": ".audit_log_error",
     "AuditLogEventId": ".audit_log_event_id",
     "AuditLogRequest": ".audit_log_request",
     "AuditLogTarget": ".audit_log_target",
     "ListAuditLogsResponse": ".list_audit_logs_response",
+    "NullableAuditLogChangeValue": ".nullable_audit_log_change_value",
 }
 
 
@@ -53,10 +57,12 @@ __all__ = [
     "AuditLog",
     "AuditLogActor",
     "AuditLogChangeValue",
+    "AuditLogChangeValues",
     "AuditLogChanges",
     "AuditLogError",
     "AuditLogEventId",
     "AuditLogRequest",
     "AuditLogTarget",
     "ListAuditLogsResponse",
+    "NullableAuditLogChangeValue",
 ]

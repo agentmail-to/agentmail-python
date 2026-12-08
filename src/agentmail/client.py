@@ -15,7 +15,9 @@ if typing.TYPE_CHECKING:
     from .agent.client import AgentClient, AsyncAgentClient
     from .api_keys.client import ApiKeysClient, AsyncApiKeysClient
     from .apps.client import AppsClient, AsyncAppsClient
+    from .audit_logs.client import AsyncAuditLogsClient, AuditLogsClient
     from .auth.client import AsyncAuthClient, AuthClient
+    from .credentials.client import AsyncCredentialsClient, CredentialsClient
     from .domains.client import AsyncDomainsClient, DomainsClient
     from .drafts.client import AsyncDraftsClient, DraftsClient
     from .forwarding.client import AsyncForwardingClient, ForwardingClient
@@ -102,7 +104,9 @@ class AgentMail:
         self._agent: typing.Optional[AgentClient] = None
         self._api_keys: typing.Optional[ApiKeysClient] = None
         self._apps: typing.Optional[AppsClient] = None
+        self._audit_logs: typing.Optional[AuditLogsClient] = None
         self._auth: typing.Optional[AuthClient] = None
+        self._credentials: typing.Optional[CredentialsClient] = None
         self._domains: typing.Optional[DomainsClient] = None
         self._drafts: typing.Optional[DraftsClient] = None
         self._forwarding: typing.Optional[ForwardingClient] = None
@@ -169,12 +173,28 @@ class AgentMail:
         return self._apps
 
     @property
+    def audit_logs(self):
+        if self._audit_logs is None:
+            from .audit_logs.client import AuditLogsClient  # noqa: E402
+
+            self._audit_logs = AuditLogsClient(client_wrapper=self._client_wrapper)
+        return self._audit_logs
+
+    @property
     def auth(self):
         if self._auth is None:
             from .auth.client import AuthClient  # noqa: E402
 
             self._auth = AuthClient(client_wrapper=self._client_wrapper)
         return self._auth
+
+    @property
+    def credentials(self):
+        if self._credentials is None:
+            from .credentials.client import CredentialsClient  # noqa: E402
+
+            self._credentials = CredentialsClient(client_wrapper=self._client_wrapper)
+        return self._credentials
 
     @property
     def domains(self):
@@ -314,7 +334,9 @@ class AsyncAgentMail:
         self._agent: typing.Optional[AsyncAgentClient] = None
         self._api_keys: typing.Optional[AsyncApiKeysClient] = None
         self._apps: typing.Optional[AsyncAppsClient] = None
+        self._audit_logs: typing.Optional[AsyncAuditLogsClient] = None
         self._auth: typing.Optional[AsyncAuthClient] = None
+        self._credentials: typing.Optional[AsyncCredentialsClient] = None
         self._domains: typing.Optional[AsyncDomainsClient] = None
         self._drafts: typing.Optional[AsyncDraftsClient] = None
         self._forwarding: typing.Optional[AsyncForwardingClient] = None
@@ -381,12 +403,28 @@ class AsyncAgentMail:
         return self._apps
 
     @property
+    def audit_logs(self):
+        if self._audit_logs is None:
+            from .audit_logs.client import AsyncAuditLogsClient  # noqa: E402
+
+            self._audit_logs = AsyncAuditLogsClient(client_wrapper=self._client_wrapper)
+        return self._audit_logs
+
+    @property
     def auth(self):
         if self._auth is None:
             from .auth.client import AsyncAuthClient  # noqa: E402
 
             self._auth = AsyncAuthClient(client_wrapper=self._client_wrapper)
         return self._auth
+
+    @property
+    def credentials(self):
+        if self._credentials is None:
+            from .credentials.client import AsyncCredentialsClient  # noqa: E402
+
+            self._credentials = AsyncCredentialsClient(client_wrapper=self._client_wrapper)
+        return self._credentials
 
     @property
     def domains(self):

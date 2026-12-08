@@ -7,6 +7,7 @@ from importlib import import_module
 
 if typing.TYPE_CHECKING:
     from .types import (
+        AuditLogCreatedEvent,
         Bounce,
         CalendarEventCreatedEvent,
         CalendarEventDeletedEvent,
@@ -44,6 +45,7 @@ if typing.TYPE_CHECKING:
         Timestamp,
     )
 _dynamic_imports: typing.Dict[str, str] = {
+    "AuditLogCreatedEvent": ".types",
     "Bounce": ".types",
     "CalendarEventCreatedEvent": ".types",
     "CalendarEventDeletedEvent": ".types",
@@ -104,6 +106,7 @@ def __dir__():
 
 
 __all__ = [
+    "AuditLogCreatedEvent",
     "Bounce",
     "CalendarEventCreatedEvent",
     "CalendarEventDeletedEvent",

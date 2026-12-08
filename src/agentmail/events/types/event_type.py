@@ -18,6 +18,7 @@ EventType = typing.Union[
         "message.rejected",
         "message.opened",
         "domain.verified",
+        "audit_log.created",
         "calendar.event.created",
         "calendar.event.updated",
         "calendar.event.deleted",

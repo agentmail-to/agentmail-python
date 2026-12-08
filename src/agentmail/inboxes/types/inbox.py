@@ -25,9 +25,10 @@ class Inbox(UncheckedBaseModel):
     client_id: typing.Optional[ClientId] = None
     status: typing.Optional[InboxStatus] = pydantic.Field(default=None)
     """
-    `deactivated` when the inbox is deactivated. Omitted when the inbox
-    is active. Treat any value other than `deactivated` as an inbox that
-    sends and receives normally.
+    `deactivated` when the inbox is deactivated. `inactive` when the
+    inbox has not sent or received mail in 30 days; it still sends and
+    receives normally. Omitted when the inbox is active. Treat any value
+    other than `deactivated` as an inbox that sends and receives normally.
     """
 
     deactivate_at: typing.Optional[DeactivateAt] = pydantic.Field(default=None)

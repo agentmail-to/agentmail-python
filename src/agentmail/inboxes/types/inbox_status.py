@@ -2,4 +2,4 @@
 
 import typing
 
-InboxStatus = typing.Union[typing.Literal["active", "deactivated"], typing.Any]
+InboxStatus = typing.Union[typing.Literal["active", "inactive", "deactivated"], typing.Any]

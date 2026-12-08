@@ -12,7 +12,12 @@ from ...events.types.pod_ids import PodIds
 
 class Subscribe(UncheckedBaseModel):
     type: typing.Literal["subscribe"] = "subscribe"
-    event_types: typing.Optional[EventTypes] = None
+    event_types: typing.Optional[EventTypes] = pydantic.Field(default=None)
+    """
+    Event types to receive. `audit_log.created` is sent by webhook only: a subscribe that
+    names it is refused.
+    """
+
     inbox_ids: typing.Optional[InboxIds] = None
     pod_ids: typing.Optional[PodIds] = None
 

@@ -7,7 +7,20 @@ from importlib import import_module
 
 if typing.TYPE_CHECKING:
     from .types import ClientId, CreatePodRequest, ListPodsResponse, Name, Pod, PodId
-    from . import accounts, api_keys, domains, drafts, forwarding, inboxes, lists, metrics, threads, webhooks
+    from . import (
+        accounts,
+        api_keys,
+        audit_logs,
+        credentials,
+        domains,
+        drafts,
+        forwarding,
+        inboxes,
+        lists,
+        metrics,
+        threads,
+        webhooks,
+    )
 _dynamic_imports: typing.Dict[str, str] = {
     "ClientId": ".types",
     "CreatePodRequest": ".types",
@@ -17,6 +30,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "PodId": ".types",
     "accounts": ".accounts",
     "api_keys": ".api_keys",
+    "audit_logs": ".audit_logs",
+    "credentials": ".credentials",
     "domains": ".domains",
     "drafts": ".drafts",
     "forwarding": ".forwarding",
@@ -58,6 +73,8 @@ __all__ = [
     "PodId",
     "accounts",
     "api_keys",
+    "audit_logs",
+    "credentials",
     "domains",
     "drafts",
     "forwarding",

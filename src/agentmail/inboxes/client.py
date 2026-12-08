@@ -28,6 +28,7 @@ if typing.TYPE_CHECKING:
     from .accounts.client import AccountsClient, AsyncAccountsClient
     from .api_keys.client import ApiKeysClient, AsyncApiKeysClient
     from .calendar.client import AsyncCalendarClient, CalendarClient
+    from .credentials.client import AsyncCredentialsClient, CredentialsClient
     from .drafts.client import AsyncDraftsClient, DraftsClient
     from .events.client import AsyncEventsClient, EventsClient
     from .files.client import AsyncFilesClient, FilesClient
@@ -49,6 +50,7 @@ class InboxesClient:
         self._messages: typing.Optional[MessagesClient] = None
         self._drafts: typing.Optional[DraftsClient] = None
         self._webhooks: typing.Optional[WebhooksClient] = None
+        self._credentials: typing.Optional[CredentialsClient] = None
         self._lists: typing.Optional[ListsClient] = None
         self._forwarding: typing.Optional[ForwardingClient] = None
         self._metrics: typing.Optional[MetricsClient] = None
@@ -416,6 +418,14 @@ class InboxesClient:
         return self._webhooks
 
     @property
+    def credentials(self):
+        if self._credentials is None:
+            from .credentials.client import CredentialsClient  # noqa: E402
+
+            self._credentials = CredentialsClient(client_wrapper=self._client_wrapper)
+        return self._credentials
+
+    @property
     def lists(self):
         if self._lists is None:
             from .lists.client import ListsClient  # noqa: E402
@@ -488,6 +498,7 @@ class AsyncInboxesClient:
         self._messages: typing.Optional[AsyncMessagesClient] = None
         self._drafts: typing.Optional[AsyncDraftsClient] = None
         self._webhooks: typing.Optional[AsyncWebhooksClient] = None
+        self._credentials: typing.Optional[AsyncCredentialsClient] = None
         self._lists: typing.Optional[AsyncListsClient] = None
         self._forwarding: typing.Optional[AsyncForwardingClient] = None
         self._metrics: typing.Optional[AsyncMetricsClient] = None
@@ -911,6 +922,14 @@ class AsyncInboxesClient:
 
             self._webhooks = AsyncWebhooksClient(client_wrapper=self._client_wrapper)
         return self._webhooks
+
+    @property
+    def credentials(self):
+        if self._credentials is None:
+            from .credentials.client import AsyncCredentialsClient  # noqa: E402
+
+            self._credentials = AsyncCredentialsClient(client_wrapper=self._client_wrapper)
+        return self._credentials
 
     @property
     def lists(self):

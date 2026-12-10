@@ -8,9 +8,9 @@ from ...core.pydantic_utilities import IS_PYDANTIC_V2
 from ...core.unchecked_base_model import UncheckedBaseModel
 from ...types.organization_id import OrganizationId
 from .api_key_auth import ApiKeyAuth
-from .credential_client_id import CredentialClientId
 from .credential_expires_at import CredentialExpiresAt
 from .credential_id import CredentialId
+from .credential_key import CredentialKey
 from .credential_name import CredentialName
 from .credential_origin import CredentialOrigin
 from .credential_rp import CredentialRp
@@ -24,7 +24,7 @@ class CredentialItem(UncheckedBaseModel):
     organization_id: OrganizationId
     pod_id: typing.Optional[str] = None
     inbox_id: typing.Optional[str] = None
-    client_id: typing.Optional[CredentialClientId] = None
+    key: typing.Optional[CredentialKey] = None
     type: CredentialType
     name: typing.Optional[CredentialName] = None
     origin: typing.Optional[CredentialOrigin] = None

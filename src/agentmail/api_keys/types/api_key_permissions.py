@@ -170,8 +170,7 @@ class ApiKeyPermissions(UncheckedBaseModel):
 
     audit_log_read: typing.Optional[bool] = pydantic.Field(default=None)
     """
-    Read the audit log and subscribe webhooks to `audit_log.created`. Inbox-scoped keys
-    never hold it. A sign-in key (`type: public_key`) can't list it in `permissions` yet.
+    Reserved; not released yet.
     """
 
     api_key_read: typing.Optional[bool] = pydantic.Field(default=None)

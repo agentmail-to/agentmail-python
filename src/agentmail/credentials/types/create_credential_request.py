@@ -9,8 +9,8 @@ import typing_extensions
 from ...core.pydantic_utilities import IS_PYDANTIC_V2
 from ...core.unchecked_base_model import UncheckedBaseModel, UnionMetadata
 from .api_key_auth import ApiKeyAuth
-from .credential_client_id import CredentialClientId
 from .credential_expires_at import CredentialExpiresAt
+from .credential_key import CredentialKey
 from .credential_name import CredentialName
 from .credential_origin import CredentialOrigin
 from .password_user import PasswordUser
@@ -22,7 +22,7 @@ from .totp_user import TotpUser
 class CreateCredentialRequest_Password(UncheckedBaseModel):
     type: typing.Literal["password"] = "password"
     name: typing.Optional[CredentialName] = None
-    client_id: typing.Optional[CredentialClientId] = None
+    key: typing.Optional[CredentialKey] = None
     origin: CredentialOrigin
     user: PasswordUser
     password: typing.Optional[str] = None
@@ -41,7 +41,7 @@ class CreateCredentialRequest_Password(UncheckedBaseModel):
 class CreateCredentialRequest_Totp(UncheckedBaseModel):
     type: typing.Literal["totp"] = "totp"
     name: typing.Optional[CredentialName] = None
-    client_id: typing.Optional[CredentialClientId] = None
+    key: typing.Optional[CredentialKey] = None
     origin: CredentialOrigin
     seed: typing.Optional[str] = None
     otpauth_uri: typing.Optional[str] = None
@@ -61,7 +61,7 @@ class CreateCredentialRequest_Totp(UncheckedBaseModel):
 class CreateCredentialRequest_Secret(UncheckedBaseModel):
     type: typing.Literal["secret"] = "secret"
     name: typing.Optional[CredentialName] = None
-    client_id: typing.Optional[CredentialClientId] = None
+    key: typing.Optional[CredentialKey] = None
     origin: typing.Optional[CredentialOrigin] = None
     value: str
     expires_at: typing.Optional[CredentialExpiresAt] = None
@@ -79,7 +79,7 @@ class CreateCredentialRequest_Secret(UncheckedBaseModel):
 class CreateCredentialRequest_SigningKey(UncheckedBaseModel):
     type: typing.Literal["signing_key"] = "signing_key"
     name: typing.Optional[CredentialName] = None
-    client_id: typing.Optional[CredentialClientId] = None
+    key: typing.Optional[CredentialKey] = None
     algorithm: SigningAlgorithm
     private_key: typing.Optional[str] = None
     expires_at: typing.Optional[CredentialExpiresAt] = None
@@ -97,7 +97,7 @@ class CreateCredentialRequest_SigningKey(UncheckedBaseModel):
 class CreateCredentialRequest_ApiKey(UncheckedBaseModel):
     type: typing.Literal["api_key"] = "api_key"
     name: typing.Optional[CredentialName] = None
-    client_id: typing.Optional[CredentialClientId] = None
+    key: typing.Optional[CredentialKey] = None
     origin: CredentialOrigin
     value: str
     auth: ApiKeyAuth

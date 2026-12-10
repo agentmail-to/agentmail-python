@@ -5,7 +5,7 @@ import typing
 import pydantic
 from ...core.pydantic_utilities import IS_PYDANTIC_V2
 from ...core.unchecked_base_model import UncheckedBaseModel
-from .credential_client_id import CredentialClientId
+from .credential_key import CredentialKey
 from .credential_name import CredentialName
 from .credential_origin import CredentialOrigin
 from .totp_settings import TotpSettings
@@ -14,7 +14,7 @@ from .totp_user import TotpUser
 
 class CreateTotpCredential(UncheckedBaseModel):
     name: typing.Optional[CredentialName] = None
-    client_id: typing.Optional[CredentialClientId] = None
+    key: typing.Optional[CredentialKey] = None
     origin: CredentialOrigin
     seed: typing.Optional[str] = None
     otpauth_uri: typing.Optional[str] = None

@@ -10,9 +10,9 @@ from .raw_client import AsyncRawCredentialsClient, RawCredentialsClient
 from .types.assert_credential_response import AssertCredentialResponse
 from .types.create_credential_request import CreateCredentialRequest
 from .types.credential import Credential
-from .types.credential_client_id import CredentialClientId
 from .types.credential_expires_at import CredentialExpiresAt
 from .types.credential_id import CredentialId
+from .types.credential_key import CredentialKey
 from .types.credential_name import CredentialName
 from .types.list_credentials_response import ListCredentialsResponse
 from .types.proxy_credential_response import ProxyCredentialResponse
@@ -173,7 +173,7 @@ class CredentialsClient:
         origin: str,
         options: PublicKeyCredentialCreationOptions,
         name: typing.Optional[CredentialName] = OMIT,
-        client_id: typing.Optional[CredentialClientId] = OMIT,
+        key: typing.Optional[CredentialKey] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> RegisterPasskeyResponse:
         """
@@ -185,7 +185,7 @@ class CredentialsClient:
 
         name : typing.Optional[CredentialName]
 
-        client_id : typing.Optional[CredentialClientId]
+        key : typing.Optional[CredentialKey]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -218,7 +218,7 @@ class CredentialsClient:
         )
         """
         _response = self._raw_client.register(
-            origin=origin, options=options, name=name, client_id=client_id, request_options=request_options
+            origin=origin, options=options, name=name, key=key, request_options=request_options
         )
         return _response.data
 
@@ -670,7 +670,7 @@ class AsyncCredentialsClient:
         origin: str,
         options: PublicKeyCredentialCreationOptions,
         name: typing.Optional[CredentialName] = OMIT,
-        client_id: typing.Optional[CredentialClientId] = OMIT,
+        key: typing.Optional[CredentialKey] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> RegisterPasskeyResponse:
         """
@@ -682,7 +682,7 @@ class AsyncCredentialsClient:
 
         name : typing.Optional[CredentialName]
 
-        client_id : typing.Optional[CredentialClientId]
+        key : typing.Optional[CredentialKey]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -723,7 +723,7 @@ class AsyncCredentialsClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.register(
-            origin=origin, options=options, name=name, client_id=client_id, request_options=request_options
+            origin=origin, options=options, name=name, key=key, request_options=request_options
         )
         return _response.data
 

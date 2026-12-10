@@ -5,14 +5,14 @@ import typing
 import pydantic
 from ...core.pydantic_utilities import IS_PYDANTIC_V2
 from ...core.unchecked_base_model import UncheckedBaseModel
-from .credential_client_id import CredentialClientId
+from .credential_key import CredentialKey
 from .credential_name import CredentialName
 from .public_key_credential_creation_options import PublicKeyCredentialCreationOptions
 
 
 class RegisterPasskeyRequest(UncheckedBaseModel):
     name: typing.Optional[CredentialName] = None
-    client_id: typing.Optional[CredentialClientId] = None
+    key: typing.Optional[CredentialKey] = None
     origin: str
     options: PublicKeyCredentialCreationOptions
 

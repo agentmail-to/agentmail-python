@@ -5,8 +5,8 @@ import typing
 import pydantic
 from ...core.pydantic_utilities import IS_PYDANTIC_V2
 from ...core.unchecked_base_model import UncheckedBaseModel
-from .credential_client_id import CredentialClientId
 from .credential_expires_at import CredentialExpiresAt
+from .credential_key import CredentialKey
 from .credential_name import CredentialName
 from .credential_origin import CredentialOrigin
 from .password_user import PasswordUser
@@ -14,7 +14,7 @@ from .password_user import PasswordUser
 
 class CreatePasswordCredential(UncheckedBaseModel):
     name: typing.Optional[CredentialName] = None
-    client_id: typing.Optional[CredentialClientId] = None
+    key: typing.Optional[CredentialKey] = None
     origin: CredentialOrigin
     user: PasswordUser
     password: typing.Optional[str] = None

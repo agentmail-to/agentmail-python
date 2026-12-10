@@ -28,10 +28,10 @@ if typing.TYPE_CHECKING:
     from .create_signing_key_credential import CreateSigningKeyCredential
     from .create_totp_credential import CreateTotpCredential
     from .credential import Credential
-    from .credential_client_id import CredentialClientId
     from .credential_expires_at import CredentialExpiresAt
     from .credential_id import CredentialId
     from .credential_item import CredentialItem
+    from .credential_key import CredentialKey
     from .credential_name import CredentialName
     from .credential_origin import CredentialOrigin
     from .credential_public_key import CredentialPublicKey
@@ -109,10 +109,10 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CreateSigningKeyCredential": ".create_signing_key_credential",
     "CreateTotpCredential": ".create_totp_credential",
     "Credential": ".credential",
-    "CredentialClientId": ".credential_client_id",
     "CredentialExpiresAt": ".credential_expires_at",
     "CredentialId": ".credential_id",
     "CredentialItem": ".credential_item",
+    "CredentialKey": ".credential_key",
     "CredentialName": ".credential_name",
     "CredentialOrigin": ".credential_origin",
     "CredentialPublicKey": ".credential_public_key",
@@ -210,10 +210,10 @@ __all__ = [
     "CreateSigningKeyCredential",
     "CreateTotpCredential",
     "Credential",
-    "CredentialClientId",
     "CredentialExpiresAt",
     "CredentialId",
     "CredentialItem",
+    "CredentialKey",
     "CredentialName",
     "CredentialOrigin",
     "CredentialPublicKey",

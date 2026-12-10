@@ -118,7 +118,34 @@ def _retry_timeout(response: httpx.Response, retries: int) -> float:
     return _add_symmetric_jitter(backoff)
 
 
-def _should_retry(response: httpx.Response) -> bool:
+def _is_send(method: str, headers: typing.Optional[typing.Dict[str, typing.Any]]) -> bool:
+    # Generated send/reply/reply-all/forward/draft-send methods declare this slot,
+    # including when no key was supplied. The calendar DELETE slot is unrelated.
+    return method.upper() == "POST" and any(name.lower() == "idempotency-key" for name in (headers or {}))
+
+
+def _sent_with_sdk_idempotency_key(response: httpx.Response, sdk_headers: typing.Dict[str, typing.Any]) -> bool:
+    # True only if the SDK's merged headers hold one non-empty Idempotency-Key and the request on the
+    # wire carried exactly that key. The SDK rebuilds the same key for a retry; a key added or changed
+    # below the SDK (httpx client headers, request hooks) may differ on the retry, so it does not count.
+    sdk_keys = [str(value) for name, value in sdk_headers.items() if name.lower() == "idempotency-key"]
+    try:
+        wire_keys = response.request.headers.get_list("idempotency-key")
+    except RuntimeError:  # a Response built without a request (e.g. a mocked httpx_client.request)
+        wire_keys = sdk_keys
+    return len(sdk_keys) == 1 and bool(sdk_keys[0].strip()) and wire_keys == sdk_keys
+
+
+def _should_retry(
+    response: httpx.Response,
+    *,
+    is_send: bool = False,
+    sdk_headers: typing.Optional[typing.Dict[str, typing.Any]] = None,
+) -> bool:
+    if is_send and not _sent_with_sdk_idempotency_key(response, sdk_headers or {}):
+        # A 5xx, 408 or 409 can arrive after the email was already sent. Only a repeat carrying the
+        # same key lets the API recognise it. A 429 means the request was rejected before processing.
+        return response.status_code == 429
     retryable_400s = [429, 408, 409]
     return response.status_code >= 500 or response.status_code in retryable_400s
 
@@ -377,7 +404,7 @@ class HttpClient:
         )
 
         max_retries: int = request_options.get("max_retries", 2) if request_options is not None else 2
-        if _should_retry(response=response):
+        if _should_retry(response=response, is_send=_is_send(method, headers), sdk_headers=_request_headers):
             if retries < max_retries:
                 time.sleep(_retry_timeout(response=response, retries=retries))
                 return self.request(
@@ -640,7 +667,7 @@ class AsyncHttpClient:
         )
 
         max_retries: int = request_options.get("max_retries", 2) if request_options is not None else 2
-        if _should_retry(response=response):
+        if _should_retry(response=response, is_send=_is_send(method, headers), sdk_headers=_request_headers):
             if retries < max_retries:
                 await asyncio.sleep(_retry_timeout(response=response, retries=retries))
                 return await self.request(

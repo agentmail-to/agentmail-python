@@ -16,9 +16,11 @@ from ...errors.not_found_error import NotFoundError
 from ...errors.unprocessable_error import UnprocessableError
 from ...errors.validation_error import ValidationError as errors_validation_error_ValidationError
 from ...inboxes.types.client_id import ClientId
+from ...inboxes.types.deactivate_at import DeactivateAt
 from ...inboxes.types.display_name import DisplayName
 from ...inboxes.types.inbox import Inbox
 from ...inboxes.types.inbox_id import InboxId
+from ...inboxes.types.inbox_signature import InboxSignature
 from ...inboxes.types.inbox_status import InboxStatus
 from ...inboxes.types.list_inboxes_response import ListInboxesResponse
 from ...inboxes.types.metadata import Metadata
@@ -267,6 +269,8 @@ class RawInboxesClient:
         display_name: typing.Optional[DisplayName] = OMIT,
         client_id: typing.Optional[ClientId] = OMIT,
         status: typing.Optional[InboxStatus] = OMIT,
+        deactivate_at: typing.Optional[DeactivateAt] = OMIT,
+        signature: typing.Optional[InboxSignature] = OMIT,
         metadata: typing.Optional[Metadata] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[Inbox]:
@@ -293,7 +297,13 @@ class RawInboxesClient:
         client_id : typing.Optional[ClientId]
 
         status : typing.Optional[InboxStatus]
-            Set `paused` to create the inbox paused.
+            Set `deactivated` to create the inbox deactivated.
+
+        deactivate_at : typing.Optional[DeactivateAt]
+            Schedule the inbox to deactivate at this time, for example when a fixed term ends.
+
+        signature : typing.Optional[InboxSignature]
+            Signature to add to every message the inbox sends.
 
         metadata : typing.Optional[Metadata]
             Custom metadata to attach to the inbox.
@@ -315,6 +325,10 @@ class RawInboxesClient:
                 "display_name": display_name,
                 "client_id": client_id,
                 "status": status,
+                "deactivate_at": deactivate_at,
+                "signature": convert_and_respect_annotation_metadata(
+                    object_=signature, annotation=InboxSignature, direction="write"
+                ),
                 "metadata": convert_and_respect_annotation_metadata(
                     object_=metadata, annotation=Metadata, direction="write"
                 ),
@@ -370,6 +384,8 @@ class RawInboxesClient:
         *,
         display_name: typing.Optional[DisplayName] = OMIT,
         status: typing.Optional[InboxStatus] = OMIT,
+        deactivate_at: typing.Optional[DeactivateAt] = OMIT,
+        signature: typing.Optional[InboxSignature] = OMIT,
         metadata: typing.Optional[UpdateMetadata] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[Inbox]:
@@ -388,9 +404,17 @@ class RawInboxesClient:
         display_name : typing.Optional[DisplayName]
 
         status : typing.Optional[InboxStatus]
-            `paused` stops the inbox sending and receiving mail; `active` resumes
-            it. Mail that arrived while the inbox was paused is not delivered on
-            resume.
+            `deactivated` stops the inbox sending and receiving mail; `active`
+            reactivates it. Mail that arrived while the inbox was deactivated is
+            not delivered on reactivation.
+
+        deactivate_at : typing.Optional[DeactivateAt]
+            Schedule a deactivation, or move one already scheduled. Send null to
+            cancel it. Only an organization- or pod-scoped API key can change it;
+            an inbox-scoped key gets `403`.
+
+        signature : typing.Optional[InboxSignature]
+            Set or replace the inbox's signature. Send null to remove it.
 
         metadata : typing.Optional[UpdateMetadata]
             Metadata to merge into the inbox's existing metadata. Keys you include
@@ -398,7 +422,7 @@ class RawInboxesClient:
             single key, send it with a null value. To clear all metadata, send
             `metadata` as null. Sending an empty object is rejected; use null to
             clear. Each update must include at least one of `display_name`,
-            `status`, or `metadata`.
+            `status`, `deactivate_at`, `signature`, or `metadata`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -414,6 +438,10 @@ class RawInboxesClient:
             json={
                 "display_name": display_name,
                 "status": status,
+                "deactivate_at": deactivate_at,
+                "signature": convert_and_respect_annotation_metadata(
+                    object_=signature, annotation=typing.Optional[InboxSignature], direction="write"
+                ),
                 "metadata": convert_and_respect_annotation_metadata(
                     object_=metadata, annotation=typing.Optional[UpdateMetadata], direction="write"
                 ),
@@ -466,6 +494,8 @@ class RawInboxesClient:
         self, pod_id: PodId, inbox_id: InboxId, *, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[None]:
         """
+        Deletion is asynchronous. A `202` means it has started. While it runs, requests for this inbox return `409` `resource_deleting`. Poll `GET /v0/pods/{pod_id}/inboxes/{inbox_id}` until it returns `404`, then the address is free. If the inbox still has its own API keys, delete returns `409` `cannot_delete`: revoke those keys first.
+
         **CLI:**
         ```bash
         agentmail pods inboxes delete --pod-id <pod_id> --inbox-id <inbox_id>
@@ -495,6 +525,17 @@ class RawInboxesClient:
                 return HttpResponse(response=_response, data=None)
             if _response.status_code == 404:
                 raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        construct_type(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -745,6 +786,8 @@ class AsyncRawInboxesClient:
         display_name: typing.Optional[DisplayName] = OMIT,
         client_id: typing.Optional[ClientId] = OMIT,
         status: typing.Optional[InboxStatus] = OMIT,
+        deactivate_at: typing.Optional[DeactivateAt] = OMIT,
+        signature: typing.Optional[InboxSignature] = OMIT,
         metadata: typing.Optional[Metadata] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[Inbox]:
@@ -771,7 +814,13 @@ class AsyncRawInboxesClient:
         client_id : typing.Optional[ClientId]
 
         status : typing.Optional[InboxStatus]
-            Set `paused` to create the inbox paused.
+            Set `deactivated` to create the inbox deactivated.
+
+        deactivate_at : typing.Optional[DeactivateAt]
+            Schedule the inbox to deactivate at this time, for example when a fixed term ends.
+
+        signature : typing.Optional[InboxSignature]
+            Signature to add to every message the inbox sends.
 
         metadata : typing.Optional[Metadata]
             Custom metadata to attach to the inbox.
@@ -793,6 +842,10 @@ class AsyncRawInboxesClient:
                 "display_name": display_name,
                 "client_id": client_id,
                 "status": status,
+                "deactivate_at": deactivate_at,
+                "signature": convert_and_respect_annotation_metadata(
+                    object_=signature, annotation=InboxSignature, direction="write"
+                ),
                 "metadata": convert_and_respect_annotation_metadata(
                     object_=metadata, annotation=Metadata, direction="write"
                 ),
@@ -848,6 +901,8 @@ class AsyncRawInboxesClient:
         *,
         display_name: typing.Optional[DisplayName] = OMIT,
         status: typing.Optional[InboxStatus] = OMIT,
+        deactivate_at: typing.Optional[DeactivateAt] = OMIT,
+        signature: typing.Optional[InboxSignature] = OMIT,
         metadata: typing.Optional[UpdateMetadata] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[Inbox]:
@@ -866,9 +921,17 @@ class AsyncRawInboxesClient:
         display_name : typing.Optional[DisplayName]
 
         status : typing.Optional[InboxStatus]
-            `paused` stops the inbox sending and receiving mail; `active` resumes
-            it. Mail that arrived while the inbox was paused is not delivered on
-            resume.
+            `deactivated` stops the inbox sending and receiving mail; `active`
+            reactivates it. Mail that arrived while the inbox was deactivated is
+            not delivered on reactivation.
+
+        deactivate_at : typing.Optional[DeactivateAt]
+            Schedule a deactivation, or move one already scheduled. Send null to
+            cancel it. Only an organization- or pod-scoped API key can change it;
+            an inbox-scoped key gets `403`.
+
+        signature : typing.Optional[InboxSignature]
+            Set or replace the inbox's signature. Send null to remove it.
 
         metadata : typing.Optional[UpdateMetadata]
             Metadata to merge into the inbox's existing metadata. Keys you include
@@ -876,7 +939,7 @@ class AsyncRawInboxesClient:
             single key, send it with a null value. To clear all metadata, send
             `metadata` as null. Sending an empty object is rejected; use null to
             clear. Each update must include at least one of `display_name`,
-            `status`, or `metadata`.
+            `status`, `deactivate_at`, `signature`, or `metadata`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -892,6 +955,10 @@ class AsyncRawInboxesClient:
             json={
                 "display_name": display_name,
                 "status": status,
+                "deactivate_at": deactivate_at,
+                "signature": convert_and_respect_annotation_metadata(
+                    object_=signature, annotation=typing.Optional[InboxSignature], direction="write"
+                ),
                 "metadata": convert_and_respect_annotation_metadata(
                     object_=metadata, annotation=typing.Optional[UpdateMetadata], direction="write"
                 ),
@@ -944,6 +1011,8 @@ class AsyncRawInboxesClient:
         self, pod_id: PodId, inbox_id: InboxId, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[None]:
         """
+        Deletion is asynchronous. A `202` means it has started. While it runs, requests for this inbox return `409` `resource_deleting`. Poll `GET /v0/pods/{pod_id}/inboxes/{inbox_id}` until it returns `404`, then the address is free. If the inbox still has its own API keys, delete returns `409` `cannot_delete`: revoke those keys first.
+
         **CLI:**
         ```bash
         agentmail pods inboxes delete --pod-id <pod_id> --inbox-id <inbox_id>
@@ -973,6 +1042,17 @@ class AsyncRawInboxesClient:
                 return AsyncHttpResponse(response=_response, data=None)
             if _response.status_code == 404:
                 raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        construct_type(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,

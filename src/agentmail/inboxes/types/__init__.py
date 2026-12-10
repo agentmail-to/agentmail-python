@@ -10,10 +10,12 @@ if typing.TYPE_CHECKING:
     from .authorize_inbox_response import AuthorizeInboxResponse
     from .client_id import ClientId
     from .create_inbox_request import CreateInboxRequest
+    from .deactivate_at import DeactivateAt
     from .display_name import DisplayName
     from .email import Email
     from .inbox import Inbox
     from .inbox_id import InboxId
+    from .inbox_signature import InboxSignature
     from .inbox_status import InboxStatus
     from .list_inboxes_response import ListInboxesResponse
     from .metadata import Metadata
@@ -26,10 +28,12 @@ _dynamic_imports: typing.Dict[str, str] = {
     "AuthorizeInboxResponse": ".authorize_inbox_response",
     "ClientId": ".client_id",
     "CreateInboxRequest": ".create_inbox_request",
+    "DeactivateAt": ".deactivate_at",
     "DisplayName": ".display_name",
     "Email": ".email",
     "Inbox": ".inbox",
     "InboxId": ".inbox_id",
+    "InboxSignature": ".inbox_signature",
     "InboxStatus": ".inbox_status",
     "ListInboxesResponse": ".list_inboxes_response",
     "Metadata": ".metadata",
@@ -66,10 +70,12 @@ __all__ = [
     "AuthorizeInboxResponse",
     "ClientId",
     "CreateInboxRequest",
+    "DeactivateAt",
     "DisplayName",
     "Email",
     "Inbox",
     "InboxId",
+    "InboxSignature",
     "InboxStatus",
     "ListInboxesResponse",
     "Metadata",

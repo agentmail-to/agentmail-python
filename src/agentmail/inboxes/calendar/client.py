@@ -58,9 +58,8 @@ class CalendarClient:
         created. Its `etag` (also the `ETag` response header) is the value to send in `If-Match` to
         make an update conditional.
 
-        Requires the `calendar_read` permission. Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`)
-        but not yet in EU production (`api.agentmail.eu`). Organizations that have not joined
-        Labs receive a `403`.
+        Requires the `calendar_read` permission. Calendar is available in US production
+        (`api.agentmail.to`) but not yet in EU production (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -105,8 +104,8 @@ class CalendarClient:
         calendar's current `etag` in `If-Match`: a stale value returns `412`. Without `If-Match` the
         update applies to the calendar as it is.
 
-        Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-        in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+        Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+        (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -160,8 +159,8 @@ class CalendarClient:
         The list is always read in the region that serves the request, so it can trail a change made
         moments earlier by a few seconds. Requires the `calendar_event_read` permission.
 
-        Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-        in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+        Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+        (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -225,8 +224,8 @@ class CalendarClient:
         moments earlier by a few seconds. Pass `consistency=primary` to read your own change right
         away. Requires the `calendar_event_read` permission.
 
-        Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-        in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+        Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+        (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -324,8 +323,8 @@ class CalendarClient:
         The event's `etag` is the value to send in `If-Match` to make a later update or delete
         conditional. Requires the `calendar_event_create` permission.
 
-        Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-        in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+        Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+        (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -455,8 +454,8 @@ class CalendarClient:
         reads back as it ran, even if a later change to the series no longer produces it. Requires
         the `calendar_event_read` permission.
 
-        Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-        in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+        Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+        (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -523,7 +522,7 @@ class CalendarClient:
           every date that has not been edited individually.
         - **Dated ID (`<uuid>_<slot>`):** changes one date (`mode=single`, the default) or that date
           and every later date (`mode=future`). `all_day`, `timezone` and `recurrence` cannot be sent
-          for a dated ID.
+          for a dated ID. Including any of these fields returns `400`, even if the value is unchanged.
 
         Once a date has started, its start can no longer change (409 `event_already_started`), but
         its end and status can; for a one-off or series UUID, send the unchanged `start` with the new
@@ -538,8 +537,8 @@ class CalendarClient:
         send limits, charged before the change is saved; an over-limit request returns `429`
         `rate_limit_exceeded` and changes nothing.
 
-        Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-        in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+        Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+        (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -548,6 +547,7 @@ class CalendarClient:
         event_id : CalendarEventId
 
         mode : typing.Optional[InstanceMutationMode]
+            For a dated ID, use `single` (default) for that occurrence or `future` for that occurrence and all later ones. Omit `mode` for a one-off or series UUID. Supplying it with a UUID returns `400`, even for `mode=single`.
 
         if_match : typing.Optional[str]
             The event's or date's current `etag`, from the latest read or write response. Optional; makes the update conditional; `*` matches any current version.
@@ -669,8 +669,8 @@ class CalendarClient:
         send limits, charged before the delete; an over-limit request returns `429`
         `rate_limit_exceeded` and deletes nothing.
 
-        Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-        in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+        Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+        (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -679,6 +679,7 @@ class CalendarClient:
         event_id : CalendarEventId
 
         mode : typing.Optional[InstanceMutationMode]
+            For a dated ID, use `single` (default) for that occurrence or `future` for that occurrence and all later ones. Omit `mode` for a one-off or series UUID. Supplying it with a UUID returns `400`, even for `mode=single`.
 
         send_invites : typing.Optional[bool]
             When `true`, emails a cancellation (iCalendar `CANCEL`) to every attendee. Only the organizer can send. Defaults to `false`.
@@ -749,8 +750,8 @@ class CalendarClient:
         trail a change made moments earlier by a few seconds; pass `consistency=primary` to read
         your own change right away. Requires the `calendar_event_read` permission.
 
-        Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-        in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+        Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+        (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -838,8 +839,8 @@ class CalendarClient:
         charged before the response is saved; an over-limit request returns `429`
         `rate_limit_exceeded` and changes nothing.
 
-        Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-        in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+        Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+        (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -920,9 +921,8 @@ class AsyncCalendarClient:
         created. Its `etag` (also the `ETag` response header) is the value to send in `If-Match` to
         make an update conditional.
 
-        Requires the `calendar_read` permission. Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`)
-        but not yet in EU production (`api.agentmail.eu`). Organizations that have not joined
-        Labs receive a `403`.
+        Requires the `calendar_read` permission. Calendar is available in US production
+        (`api.agentmail.to`) but not yet in EU production (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -975,8 +975,8 @@ class AsyncCalendarClient:
         calendar's current `etag` in `If-Match`: a stale value returns `412`. Without `If-Match` the
         update applies to the calendar as it is.
 
-        Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-        in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+        Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+        (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -1038,8 +1038,8 @@ class AsyncCalendarClient:
         The list is always read in the region that serves the request, so it can trail a change made
         moments earlier by a few seconds. Requires the `calendar_event_read` permission.
 
-        Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-        in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+        Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+        (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -1111,8 +1111,8 @@ class AsyncCalendarClient:
         moments earlier by a few seconds. Pass `consistency=primary` to read your own change right
         away. Requires the `calendar_event_read` permission.
 
-        Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-        in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+        Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+        (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -1217,8 +1217,8 @@ class AsyncCalendarClient:
         The event's `etag` is the value to send in `If-Match` to make a later update or delete
         conditional. Requires the `calendar_event_create` permission.
 
-        Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-        in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+        Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+        (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -1356,8 +1356,8 @@ class AsyncCalendarClient:
         reads back as it ran, even if a later change to the series no longer produces it. Requires
         the `calendar_event_read` permission.
 
-        Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-        in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+        Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+        (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -1432,7 +1432,7 @@ class AsyncCalendarClient:
           every date that has not been edited individually.
         - **Dated ID (`<uuid>_<slot>`):** changes one date (`mode=single`, the default) or that date
           and every later date (`mode=future`). `all_day`, `timezone` and `recurrence` cannot be sent
-          for a dated ID.
+          for a dated ID. Including any of these fields returns `400`, even if the value is unchanged.
 
         Once a date has started, its start can no longer change (409 `event_already_started`), but
         its end and status can; for a one-off or series UUID, send the unchanged `start` with the new
@@ -1447,8 +1447,8 @@ class AsyncCalendarClient:
         send limits, charged before the change is saved; an over-limit request returns `429`
         `rate_limit_exceeded` and changes nothing.
 
-        Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-        in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+        Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+        (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -1457,6 +1457,7 @@ class AsyncCalendarClient:
         event_id : CalendarEventId
 
         mode : typing.Optional[InstanceMutationMode]
+            For a dated ID, use `single` (default) for that occurrence or `future` for that occurrence and all later ones. Omit `mode` for a one-off or series UUID. Supplying it with a UUID returns `400`, even for `mode=single`.
 
         if_match : typing.Optional[str]
             The event's or date's current `etag`, from the latest read or write response. Optional; makes the update conditional; `*` matches any current version.
@@ -1586,8 +1587,8 @@ class AsyncCalendarClient:
         send limits, charged before the delete; an over-limit request returns `429`
         `rate_limit_exceeded` and deletes nothing.
 
-        Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-        in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+        Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+        (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -1596,6 +1597,7 @@ class AsyncCalendarClient:
         event_id : CalendarEventId
 
         mode : typing.Optional[InstanceMutationMode]
+            For a dated ID, use `single` (default) for that occurrence or `future` for that occurrence and all later ones. Omit `mode` for a one-off or series UUID. Supplying it with a UUID returns `400`, even for `mode=single`.
 
         send_invites : typing.Optional[bool]
             When `true`, emails a cancellation (iCalendar `CANCEL`) to every attendee. Only the organizer can send. Defaults to `false`.
@@ -1674,8 +1676,8 @@ class AsyncCalendarClient:
         trail a change made moments earlier by a few seconds; pass `consistency=primary` to read
         your own change right away. Requires the `calendar_event_read` permission.
 
-        Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-        in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+        Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+        (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------
@@ -1770,8 +1772,8 @@ class AsyncCalendarClient:
         charged before the response is saved; an over-limit request returns `429`
         `rate_limit_exceeded` and changes nothing.
 
-        Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-        in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+        Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+        (`api.agentmail.eu`), which returns `403`.
 
         Parameters
         ----------

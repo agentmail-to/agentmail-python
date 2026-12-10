@@ -19,8 +19,11 @@ from .types.pod_id import PodId
 if typing.TYPE_CHECKING:
     from .accounts.client import AccountsClient, AsyncAccountsClient
     from .api_keys.client import ApiKeysClient, AsyncApiKeysClient
+    from .audit_logs.client import AsyncAuditLogsClient, AuditLogsClient
+    from .credentials.client import AsyncCredentialsClient, CredentialsClient
     from .domains.client import AsyncDomainsClient, DomainsClient
     from .drafts.client import AsyncDraftsClient, DraftsClient
+    from .forwarding.client import AsyncForwardingClient, ForwardingClient
     from .inboxes.client import AsyncInboxesClient, InboxesClient
     from .lists.client import AsyncListsClient, ListsClient
     from .metrics.client import AsyncMetricsClient, MetricsClient
@@ -39,8 +42,11 @@ class PodsClient:
         self._drafts: typing.Optional[DraftsClient] = None
         self._webhooks: typing.Optional[WebhooksClient] = None
         self._domains: typing.Optional[DomainsClient] = None
+        self._credentials: typing.Optional[CredentialsClient] = None
         self._lists: typing.Optional[ListsClient] = None
+        self._forwarding: typing.Optional[ForwardingClient] = None
         self._metrics: typing.Optional[MetricsClient] = None
+        self._audit_logs: typing.Optional[AuditLogsClient] = None
         self._api_keys: typing.Optional[ApiKeysClient] = None
         self._accounts: typing.Optional[AccountsClient] = None
 
@@ -241,6 +247,14 @@ class PodsClient:
         return self._domains
 
     @property
+    def credentials(self):
+        if self._credentials is None:
+            from .credentials.client import CredentialsClient  # noqa: E402
+
+            self._credentials = CredentialsClient(client_wrapper=self._client_wrapper)
+        return self._credentials
+
+    @property
     def lists(self):
         if self._lists is None:
             from .lists.client import ListsClient  # noqa: E402
@@ -249,12 +263,28 @@ class PodsClient:
         return self._lists
 
     @property
+    def forwarding(self):
+        if self._forwarding is None:
+            from .forwarding.client import ForwardingClient  # noqa: E402
+
+            self._forwarding = ForwardingClient(client_wrapper=self._client_wrapper)
+        return self._forwarding
+
+    @property
     def metrics(self):
         if self._metrics is None:
             from .metrics.client import MetricsClient  # noqa: E402
 
             self._metrics = MetricsClient(client_wrapper=self._client_wrapper)
         return self._metrics
+
+    @property
+    def audit_logs(self):
+        if self._audit_logs is None:
+            from .audit_logs.client import AuditLogsClient  # noqa: E402
+
+            self._audit_logs = AuditLogsClient(client_wrapper=self._client_wrapper)
+        return self._audit_logs
 
     @property
     def api_keys(self):
@@ -282,8 +312,11 @@ class AsyncPodsClient:
         self._drafts: typing.Optional[AsyncDraftsClient] = None
         self._webhooks: typing.Optional[AsyncWebhooksClient] = None
         self._domains: typing.Optional[AsyncDomainsClient] = None
+        self._credentials: typing.Optional[AsyncCredentialsClient] = None
         self._lists: typing.Optional[AsyncListsClient] = None
+        self._forwarding: typing.Optional[AsyncForwardingClient] = None
         self._metrics: typing.Optional[AsyncMetricsClient] = None
+        self._audit_logs: typing.Optional[AsyncAuditLogsClient] = None
         self._api_keys: typing.Optional[AsyncApiKeysClient] = None
         self._accounts: typing.Optional[AsyncAccountsClient] = None
 
@@ -516,6 +549,14 @@ class AsyncPodsClient:
         return self._domains
 
     @property
+    def credentials(self):
+        if self._credentials is None:
+            from .credentials.client import AsyncCredentialsClient  # noqa: E402
+
+            self._credentials = AsyncCredentialsClient(client_wrapper=self._client_wrapper)
+        return self._credentials
+
+    @property
     def lists(self):
         if self._lists is None:
             from .lists.client import AsyncListsClient  # noqa: E402
@@ -524,12 +565,28 @@ class AsyncPodsClient:
         return self._lists
 
     @property
+    def forwarding(self):
+        if self._forwarding is None:
+            from .forwarding.client import AsyncForwardingClient  # noqa: E402
+
+            self._forwarding = AsyncForwardingClient(client_wrapper=self._client_wrapper)
+        return self._forwarding
+
+    @property
     def metrics(self):
         if self._metrics is None:
             from .metrics.client import AsyncMetricsClient  # noqa: E402
 
             self._metrics = AsyncMetricsClient(client_wrapper=self._client_wrapper)
         return self._metrics
+
+    @property
+    def audit_logs(self):
+        if self._audit_logs is None:
+            from .audit_logs.client import AsyncAuditLogsClient  # noqa: E402
+
+            self._audit_logs = AsyncAuditLogsClient(client_wrapper=self._client_wrapper)
+        return self._audit_logs
 
     @property
     def api_keys(self):

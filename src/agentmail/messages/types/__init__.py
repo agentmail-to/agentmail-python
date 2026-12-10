@@ -16,6 +16,9 @@ if typing.TYPE_CHECKING:
     from .list_messages_response import ListMessagesResponse
     from .message import Message
     from .message_attachments import MessageAttachments
+    from .message_authentication_domain import MessageAuthenticationDomain
+    from .message_authentication_results import MessageAuthenticationResults
+    from .message_authentication_verdict import MessageAuthenticationVerdict
     from .message_bcc import MessageBcc
     from .message_calendar_event_id import MessageCalendarEventId
     from .message_cc import MessageCc
@@ -27,6 +30,7 @@ if typing.TYPE_CHECKING:
     from .message_in_reply_to import MessageInReplyTo
     from .message_item import MessageItem
     from .message_labels import MessageLabels
+    from .message_opened_at import MessageOpenedAt
     from .message_preview import MessagePreview
     from .message_references import MessageReferences
     from .message_reply_to import MessageReplyTo
@@ -35,6 +39,7 @@ if typing.TYPE_CHECKING:
     from .message_text import MessageText
     from .message_timestamp import MessageTimestamp
     from .message_to import MessageTo
+    from .message_track_opens import MessageTrackOpens
     from .message_updated_at import MessageUpdatedAt
     from .raw_message_response import RawMessageResponse
     from .reply_all import ReplyAll
@@ -66,6 +71,9 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ListMessagesResponse": ".list_messages_response",
     "Message": ".message",
     "MessageAttachments": ".message_attachments",
+    "MessageAuthenticationDomain": ".message_authentication_domain",
+    "MessageAuthenticationResults": ".message_authentication_results",
+    "MessageAuthenticationVerdict": ".message_authentication_verdict",
     "MessageBcc": ".message_bcc",
     "MessageCalendarEventId": ".message_calendar_event_id",
     "MessageCc": ".message_cc",
@@ -77,6 +85,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "MessageInReplyTo": ".message_in_reply_to",
     "MessageItem": ".message_item",
     "MessageLabels": ".message_labels",
+    "MessageOpenedAt": ".message_opened_at",
     "MessagePreview": ".message_preview",
     "MessageReferences": ".message_references",
     "MessageReplyTo": ".message_reply_to",
@@ -85,6 +94,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "MessageText": ".message_text",
     "MessageTimestamp": ".message_timestamp",
     "MessageTo": ".message_to",
+    "MessageTrackOpens": ".message_track_opens",
     "MessageUpdatedAt": ".message_updated_at",
     "RawMessageResponse": ".raw_message_response",
     "ReplyAll": ".reply_all",
@@ -140,6 +150,9 @@ __all__ = [
     "ListMessagesResponse",
     "Message",
     "MessageAttachments",
+    "MessageAuthenticationDomain",
+    "MessageAuthenticationResults",
+    "MessageAuthenticationVerdict",
     "MessageBcc",
     "MessageCalendarEventId",
     "MessageCc",
@@ -151,6 +164,7 @@ __all__ = [
     "MessageInReplyTo",
     "MessageItem",
     "MessageLabels",
+    "MessageOpenedAt",
     "MessagePreview",
     "MessageReferences",
     "MessageReplyTo",
@@ -159,6 +173,7 @@ __all__ = [
     "MessageText",
     "MessageTimestamp",
     "MessageTo",
+    "MessageTrackOpens",
     "MessageUpdatedAt",
     "RawMessageResponse",
     "ReplyAll",

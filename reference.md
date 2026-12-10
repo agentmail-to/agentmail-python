@@ -351,8 +351,9 @@ client.inboxes.create()
 agentmail inboxes update --inbox-id <inbox_id> --display-name "Updated Name"
 ```
 
-To pause an inbox, set `status` to `paused`; set it back to `active` to
-resume. See [Pausing an inbox](/inboxes#pausing-an-inbox).
+To deactivate an inbox, set `status` to `deactivated`; set it back to
+`active` to reactivate it. To deactivate it later, set `deactivate_at`.
+See [Deactivating an inbox](/inboxes#deactivating-an-inbox).
 </dd>
 </dl>
 </dd>
@@ -401,7 +402,7 @@ client.inboxes.update(
 <dl>
 <dd>
 
-**request:** `UpdateInboxRequest` — Expects an object; provide at least one of `display_name`, `status`, or `metadata`.
+**request:** `UpdateInboxRequest` — Expects an object; provide at least one of `display_name`, `status`, `deactivate_at`, `signature`, or `metadata`.
     
 </dd>
 </dl>
@@ -433,6 +434,8 @@ client.inboxes.update(
 <dl>
 <dd>
 
+Deletion is asynchronous. A `202` means it has started. While it runs, requests for this inbox return `409` `resource_deleting`. Poll `GET /v0/inboxes/{inbox_id}` until it returns `404`, then the address is free. If the inbox still has its own API keys, delete returns `409` `cannot_delete`: revoke those keys first.
+
 **CLI:**
 ```bash
 agentmail inboxes delete --inbox-id <inbox_id>
@@ -460,7 +463,7 @@ client = AgentMail(
 )
 
 client.inboxes.delete(
-    inbox_id="inbox_id",
+    inbox_id="my-agent@agentmail.to",
 )
 
 ```
@@ -1746,6 +1749,8 @@ Create a new agent organization with an inbox and API key. This endpoint is for 
 
 A 6-digit OTP is sent to the human's email for verification.
 
+The new organization starts with 1 inbox, no custom domains, and 10 emails per day, which can be sent only to `human_email` until the organization is verified.
+
 `human_email` is optional. Without it, the inbox can receive email but cannot send to anyone until a human is attached with the attach human endpoint or, for a US-region inbox, claims it in the AgentMail Console with the API key (see [How do I claim my agent's inbox?](https://docs.agentmail.to/knowledge-base/claiming-agent-inbox)). There is also no way to recover the API key, so store it durably. Calling sign-up again without `human_email` creates a new organization, which needs a different `username`: the original username stays with the lost organization's inbox.
 
 This endpoint is idempotent. Calling it again with the same `human_email` will rotate the API key and resend the OTP if expired.
@@ -1916,7 +1921,7 @@ client.agent.attach_human(
 
 Verify an agent organization using the 6-digit OTP sent to the human's email during sign-up.
 
-On success, the organization is upgraded from `agent_unverified` to `agent_verified`, the send allowlist is removed, and free plan entitlements are applied.
+On success, the organization is upgraded from `agent_unverified` to `agent_verified`, the send allowlist is removed, and the Free plan's entitlements are applied: 3 inboxes and 100 emails per day, at first to at most 3 distinct recipients in the first hour, 5 in the first day, and 10 in the first week.
 
 The OTP expires after 24 hours and allows a maximum of 10 attempts. If the OTP expired, call the attach human endpoint with the same `human_email` to get a new one without rotating the API key. Once all 10 attempts are used, even the correct OTP is rejected, and attach human keeps returning the same OTP until it expires, so wait for it to expire before asking for a new one. An organization that signed up without a `human_email` has no OTP until a human is attached. If you run into any difficulties receiving the OTP code, you can also create an account on [console.agentmail.to](https://console.agentmail.to) using the human email address you provided to verify your account.
 
@@ -2826,6 +2831,124 @@ client.apps.connect(
 </dl>
 </details>
 
+## AuditLogs
+<details><summary><code>client.audit_logs.<a href="src/agentmail/audit_logs/client.py">list</a>(...) -> ListAuditLogsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Every create, update, and delete in the organization, with who made it, when, and which
+resources it applied to. Read it in ascending order with `page_token` to feed a SIEM:
+ascending reads return only events stored at least 60 seconds ago, so a poller that
+keeps its token never skips one. Descending order, the default, returns the newest events
+first, including the last 60 seconds. Events are kept for 90 days.
+
+Requires the `audit_log_read` permission. An organization-scoped key reads the whole
+organization; a pod-scoped key reads its own pod. An inbox-scoped key gets a `403`.
+See [Audit Log](/audit-log).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.audit_logs.list()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[Limit]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_token:** `typing.Optional[PageToken]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**ascending:** `typing.Optional[Ascending]` 
+
+Read oldest first. Use `true` to poll: the page ends 60 seconds before now, and
+`next_page_token` is always returned.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**after:** `typing.Optional[After]` 
+
+Return events stored at or after this time, in UTC. Without `after` or a
+`page_token`, an ascending read starts at the oldest event kept.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**before:** `typing.Optional[Before]` — Return events stored before this time, in UTC. Must be later than `after`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Auth
 <details><summary><code>client.auth.<a href="src/agentmail/auth/client.py">me</a>() -> Identity</code></summary>
 <dl>
@@ -2879,6 +3002,782 @@ client.auth.me()
 
 <dl>
 <dd>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Credentials
+<details><summary><code>client.credentials.<a href="src/agentmail/credentials/client.py">list</a>(...) -> ListCredentialsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.credentials.list()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[Limit]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_token:** `typing.Optional[PageToken]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**ascending:** `typing.Optional[bool]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**origin:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**rp_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**site:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.credentials.<a href="src/agentmail/credentials/client.py">get</a>(...) -> Credential</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.credentials.get(
+    credential_id="credential_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.credentials.<a href="src/agentmail/credentials/client.py">create</a>(...) -> Credential</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+from agentmail.credentials import PasswordUser
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.credentials.create(
+    request={
+        "type": "password",
+        "origin": "origin",
+        "user": PasswordUser(
+            name="name",
+        )
+    },
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `CreateCredentialRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.credentials.<a href="src/agentmail/credentials/client.py">register</a>(...) -> RegisterPasskeyResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+from agentmail.credentials import PublicKeyCredentialCreationOptions, PublicKeyCredentialRpEntity, PublicKeyCredentialUserEntity
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.credentials.register(
+    origin="origin",
+    options=PublicKeyCredentialCreationOptions(
+        rp=PublicKeyCredentialRpEntity(),
+        user=PublicKeyCredentialUserEntity(
+            id="id",
+        ),
+        challenge="challenge",
+    ),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `RegisterPasskeyRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.credentials.<a href="src/agentmail/credentials/client.py">update</a>(...) -> Credential</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.credentials.update(
+    credential_id="credential_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `UpdateCredentialRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.credentials.<a href="src/agentmail/credentials/client.py">rotate</a>(...) -> Credential</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.credentials.rotate(
+    credential_id="credential_id",
+    request={
+        "type": "password"
+    },
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `RotateCredentialRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.credentials.<a href="src/agentmail/credentials/client.py">delete</a>(...)</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.credentials.delete(
+    credential_id="credential_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.credentials.<a href="src/agentmail/credentials/client.py">retrieve</a>(...) -> RetrieveCredentialResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.credentials.retrieve(
+    credential_id="credential_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `RetrieveCredentialRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.credentials.<a href="src/agentmail/credentials/client.py">sign</a>(...) -> SignCredentialResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.credentials.sign(
+    credential_id="credential_id",
+    data="data",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `SignCredentialRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.credentials.<a href="src/agentmail/credentials/client.py">assert</a>(...) -> AssertCredentialResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+from agentmail.credentials import PublicKeyCredentialRequestOptions
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.credentials.assert_(
+    origin="origin",
+    options=PublicKeyCredentialRequestOptions(
+        challenge="challenge",
+    ),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `AssertCredentialRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.credentials.<a href="src/agentmail/credentials/client.py">proxy</a>(...) -> ProxyCredentialResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Sends one request to the credential's API with its stored key added, and returns the API's whole answer as JSON.
+
+To stream the answer, or to call the API with its own SDK, use the stream route instead: see [Streaming API Calls With a Stored Key](https://docs.agentmail.to/proxy-stream).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.credentials.proxy(
+    credential_id="credential_id",
+    url="url",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ProxyCredentialRequest` 
+    
+</dd>
+</dl>
 
 <dl>
 <dd>
@@ -3799,6 +4698,393 @@ client.drafts.get_attachment(
 </dl>
 </details>
 
+## Forwarding
+<details><summary><code>client.forwarding.<a href="src/agentmail/forwarding/client.py">get</a>() -> Forwarding</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the forwarding the organization sets. Pods and inboxes that set no forwarding of their own
+use this list. Needs an organization-scoped API key.
+
+**CLI:**
+```bash
+agentmail forwarding get
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.forwarding.get()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.forwarding.<a href="src/agentmail/forwarding/client.py">update</a>(...) -> UpdateForwardingResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Set the addresses the organization forwards to. The list replaces the current one. An address
+that is not verified is saved but receives nothing until it is verified. Needs an
+organization-scoped API key in an organization that has completed agent verification.
+
+**CLI:**
+```bash
+agentmail forwarding update --destinations ops@example.com --destinations archive@example.com
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.forwarding.update(
+    destinations=[
+        "destinations",
+        "destinations"
+    ],
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `UpdateForwardingRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.forwarding.<a href="src/agentmail/forwarding/client.py">delete</a>() -> Forwarding</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Remove the organization's forwarding, so its inboxes stop forwarding unless their pod or the
+inbox sets its own. Verified addresses stay verified, so adding one again needs no new code.
+Returns `not_found` when the organization sets no forwarding.
+
+**CLI:**
+```bash
+agentmail forwarding delete
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.forwarding.delete()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.forwarding.<a href="src/agentmail/forwarding/client.py">start_verification</a>(...) -> ForwardingVerificationStarted</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Email a confirmation code to an address, so it can receive forwarded mail once confirmed.
+Verification belongs to the organization: once verified, the address can be used at the
+organization, any pod and any inbox. Starting again replaces any code already sent to the
+address. Needs an organization- or pod-scoped API key in an organization that has completed
+agent verification.
+
+**CLI:**
+```bash
+agentmail forwarding start-verification --destination ops@example.com
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.forwarding.start_verification(
+    destination="destination",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `StartForwardingVerificationRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.forwarding.<a href="src/agentmail/forwarding/client.py">confirm_verification</a>(...) -> ForwardingVerificationConfirmed</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Submit the code emailed by Start Verification to verify the address. A code allows 10 wrong
+attempts, then stops working even with the right code, and Start Verification sends a new one.
+Needs an organization- or pod-scoped API key in an organization that has completed agent
+verification.
+
+**CLI:**
+```bash
+agentmail forwarding confirm-verification --destination ops@example.com --code 7KQ2M-XW9PD
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.forwarding.confirm_verification(
+    destination="destination",
+    code="code",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `ConfirmForwardingVerificationRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Inboxes Accounts
 <details><summary><code>client.inboxes.accounts.<a href="src/agentmail/inboxes/accounts/client.py">list</a>(...) -> ListAccountsResponse</code></summary>
 <dl>
@@ -4355,9 +5641,8 @@ Gets the inbox's calendar. Every inbox has one calendar, so this works before an
 created. Its `etag` (also the `ETag` response header) is the value to send in `If-Match` to
 make an update conditional.
 
-Requires the `calendar_read` permission. Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`)
-but not yet in EU production (`api.agentmail.eu`). Organizations that have not joined
-Labs receive a `403`.
+Requires the `calendar_read` permission. Calendar is available in US production
+(`api.agentmail.to`) but not yet in EU production (`api.agentmail.eu`), which returns `403`.
 </dd>
 </dl>
 </dd>
@@ -4445,8 +5730,8 @@ Requires the `calendar_update` permission. To make the update conditional, send 
 calendar's current `etag` in `If-Match`: a stale value returns `412`. Without `If-Match` the
 update applies to the calendar as it is.
 
-Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+(`api.agentmail.eu`), which returns `403`.
 </dd>
 </dl>
 </dd>
@@ -4545,8 +5830,8 @@ use Get Agenda.
 The list is always read in the region that serves the request, so it can trail a change made
 moments earlier by a few seconds. Requires the `calendar_event_read` permission.
 
-Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+(`api.agentmail.eu`), which returns `403`.
 </dd>
 </dl>
 </dd>
@@ -4653,8 +5938,8 @@ The agenda is read in the region that serves the request, so it can trail a chan
 moments earlier by a few seconds. Pass `consistency=primary` to read your own change right
 away. Requires the `calendar_event_read` permission.
 
-Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+(`api.agentmail.eu`), which returns `403`.
 </dd>
 </dl>
 </dd>
@@ -4799,8 +6084,8 @@ charged again.
 The event's `etag` is the value to send in `If-Match` to make a later update or delete
 conditional. Requires the `calendar_event_create` permission.
 
-Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+(`api.agentmail.eu`), which returns `403`.
 </dd>
 </dl>
 </dd>
@@ -4909,8 +6194,8 @@ to read the latest state of an event or a date. A date that has already started 
 reads back as it ran, even if a later change to the series no longer produces it. Requires
 the `calendar_event_read` permission.
 
-Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+(`api.agentmail.eu`), which returns `403`.
 </dd>
 </dl>
 </dd>
@@ -5010,7 +6295,7 @@ overwrite a response that arrived in the meantime.
   every date that has not been edited individually.
 - **Dated ID (`<uuid>_<slot>`):** changes one date (`mode=single`, the default) or that date
   and every later date (`mode=future`). `all_day`, `timezone` and `recurrence` cannot be sent
-  for a dated ID.
+  for a dated ID. Including any of these fields returns `400`, even if the value is unchanged.
 
 Once a date has started, its start can no longer change (409 `event_already_started`), but
 its end and status can; for a one-off or series UUID, send the unchanged `start` with the new
@@ -5025,8 +6310,8 @@ Emailing attendees counts one send per attendee against the organization, pod an
 send limits, charged before the change is saved; an over-limit request returns `429`
 `rate_limit_exceeded` and changes nothing.
 
-Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+(`api.agentmail.eu`), which returns `403`.
 </dd>
 </dl>
 </dd>
@@ -5087,7 +6372,7 @@ client.inboxes.calendar.update_event(
 <dl>
 <dd>
 
-**mode:** `typing.Optional[InstanceMutationMode]` 
+**mode:** `typing.Optional[InstanceMutationMode]` — For a dated ID, use `single` (default) for that occurrence or `future` for that occurrence and all later ones. Omit `mode` for a one-off or series UUID. Supplying it with a UUID returns `400`, even for `mode=single`.
     
 </dd>
 </dl>
@@ -5260,8 +6545,8 @@ Emailing cancellations counts one send per attendee against the organization, po
 send limits, charged before the delete; an over-limit request returns `429`
 `rate_limit_exceeded` and deletes nothing.
 
-Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+(`api.agentmail.eu`), which returns `403`.
 </dd>
 </dl>
 </dd>
@@ -5321,7 +6606,7 @@ client.inboxes.calendar.delete_event(
 <dl>
 <dd>
 
-**mode:** `typing.Optional[InstanceMutationMode]` 
+**mode:** `typing.Optional[InstanceMutationMode]` — For a dated ID, use `single` (default) for that occurrence or `future` for that occurrence and all later ones. Omit `mode` for a one-off or series UUID. Supplying it with a UUID returns `400`, even for `mode=single`.
     
 </dd>
 </dl>
@@ -5393,8 +6678,8 @@ and `attendees`; get a date by its ID for the full object. Like other reads, the
 trail a change made moments earlier by a few seconds; pass `consistency=primary` to read
 your own change right away. Requires the `calendar_event_read` permission.
 
-Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+(`api.agentmail.eu`), which returns `403`.
 </dd>
 </dl>
 </dd>
@@ -5542,8 +6827,8 @@ A reply email counts as one send against the organization, pod and inbox send li
 charged before the response is saved; an over-limit request returns `429`
 `rate_limit_exceeded` and changes nothing.
 
-Calendar is in AgentMail Labs, available in US production (`api.agentmail.to`) but not yet
-in EU production (`api.agentmail.eu`). Organizations that have not joined Labs receive a `403`.
+Calendar is available in US production (`api.agentmail.to`) but not yet in EU production
+(`api.agentmail.eu`), which returns `403`.
 </dd>
 </dl>
 </dd>
@@ -5632,6 +6917,882 @@ as the inbox's attendee `comment`.
 <dd>
 
 **send_reply:** `typing.Optional[bool]` — When `true` (default), emails the response (iCalendar `REPLY`) to the organizer.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Inboxes Credentials
+<details><summary><code>client.inboxes.credentials.<a href="src/agentmail/inboxes/credentials/client.py">list</a>(...) -> ListCredentialsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.credentials.list(
+    inbox_id="inbox_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[Limit]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_token:** `typing.Optional[PageToken]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**ascending:** `typing.Optional[bool]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**origin:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**rp_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**site:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.inboxes.credentials.<a href="src/agentmail/inboxes/credentials/client.py">create</a>(...) -> Credential</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+from agentmail.credentials import PasswordUser
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.credentials.create(
+    inbox_id="inbox_id",
+    request={
+        "type": "password",
+        "origin": "origin",
+        "user": PasswordUser(
+            name="name",
+        )
+    },
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `CreateCredentialRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.inboxes.credentials.<a href="src/agentmail/inboxes/credentials/client.py">register</a>(...) -> RegisterPasskeyResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+from agentmail.credentials import PublicKeyCredentialCreationOptions, PublicKeyCredentialRpEntity, PublicKeyCredentialUserEntity
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.credentials.register(
+    inbox_id="inbox_id",
+    origin="origin",
+    options=PublicKeyCredentialCreationOptions(
+        rp=PublicKeyCredentialRpEntity(),
+        user=PublicKeyCredentialUserEntity(
+            id="id",
+        ),
+        challenge="challenge",
+    ),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `RegisterPasskeyRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.inboxes.credentials.<a href="src/agentmail/inboxes/credentials/client.py">assert</a>(...) -> AssertCredentialResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+from agentmail.credentials import PublicKeyCredentialRequestOptions
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.credentials.assert_(
+    inbox_id="inbox_id",
+    origin="origin",
+    options=PublicKeyCredentialRequestOptions(
+        challenge="challenge",
+    ),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `AssertCredentialRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.inboxes.credentials.<a href="src/agentmail/inboxes/credentials/client.py">get</a>(...) -> Credential</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.credentials.get(
+    inbox_id="inbox_id",
+    credential_id="credential_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.inboxes.credentials.<a href="src/agentmail/inboxes/credentials/client.py">update</a>(...) -> Credential</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.credentials.update(
+    inbox_id="inbox_id",
+    credential_id="credential_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `UpdateCredentialRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.inboxes.credentials.<a href="src/agentmail/inboxes/credentials/client.py">rotate</a>(...) -> Credential</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.credentials.rotate(
+    inbox_id="inbox_id",
+    credential_id="credential_id",
+    request={
+        "type": "password"
+    },
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `RotateCredentialRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.inboxes.credentials.<a href="src/agentmail/inboxes/credentials/client.py">delete</a>(...)</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.credentials.delete(
+    inbox_id="inbox_id",
+    credential_id="credential_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.inboxes.credentials.<a href="src/agentmail/inboxes/credentials/client.py">retrieve</a>(...) -> RetrieveCredentialResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.credentials.retrieve(
+    inbox_id="inbox_id",
+    credential_id="credential_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `RetrieveCredentialRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.inboxes.credentials.<a href="src/agentmail/inboxes/credentials/client.py">sign</a>(...) -> SignCredentialResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.credentials.sign(
+    inbox_id="inbox_id",
+    credential_id="credential_id",
+    data="data",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `SignCredentialRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.inboxes.credentials.<a href="src/agentmail/inboxes/credentials/client.py">proxy</a>(...) -> ProxyCredentialResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Sends one request to the credential's API with its stored key added, and returns the API's whole answer as JSON.
+
+To stream the answer, or to call the API with its own SDK, use the stream route instead: see [Streaming API Calls With a Stored Key](https://docs.agentmail.to/proxy-stream).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.credentials.proxy(
+    inbox_id="inbox_id",
+    credential_id="credential_id",
+    url="url",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ProxyCredentialRequest` 
     
 </dd>
 </dl>
@@ -6921,6 +9082,258 @@ client.inboxes.files.delete(
 <dd>
 
 **file_id:** `FileId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Inboxes Forwarding
+<details><summary><code>client.inboxes.forwarding.<a href="src/agentmail/inboxes/forwarding/client.py">get</a>(...) -> Forwarding</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the forwarding this inbox sets. When the inbox sets nothing, `destinations` is `null` and
+the inbox uses its pod's forwarding, or the organization's when the pod sets none.
+
+**CLI:**
+```bash
+agentmail inboxes forwarding get --inbox-id <inbox_id>
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.forwarding.get(
+    inbox_id="inbox_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.inboxes.forwarding.<a href="src/agentmail/inboxes/forwarding/client.py">update</a>(...) -> UpdateForwardingResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Set the addresses this inbox forwards to. The list replaces the inbox's current one and any pod
+or organization list for this inbox; lists are never combined. Send an empty list to stop this
+inbox forwarding even when its pod or the organization forwards. An address that is not
+verified is saved but receives nothing until it is verified.
+
+**CLI:**
+```bash
+agentmail inboxes forwarding update --inbox-id <inbox_id> --destinations ops@example.com
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.forwarding.update(
+    inbox_id="inbox_id",
+    destinations=[
+        "destinations",
+        "destinations"
+    ],
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `UpdateForwardingRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.inboxes.forwarding.<a href="src/agentmail/inboxes/forwarding/client.py">delete</a>(...) -> Forwarding</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Remove this inbox's own forwarding, so the inbox uses its pod's or the organization's forwarding
+again. Verified addresses stay verified. Returns `not_found` when the inbox sets no forwarding.
+
+**CLI:**
+```bash
+agentmail inboxes forwarding delete --inbox-id <inbox_id>
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.forwarding.delete(
+    inbox_id="inbox_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
     
 </dd>
 </dl>
@@ -10832,6 +13245,101 @@ client.inboxes.webhooks.polling.create(
 </dl>
 </details>
 
+<details><summary><code>client.inboxes.webhooks.polling.<a href="src/agentmail/inboxes/webhooks/polling/client.py">update</a>(...) -> PollingWebhook</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Pause or resume a polling webhook created through this inbox route.
+
+**CLI:**
+```bash
+agentmail inboxes webhooks polling update --inbox-id <inbox_id> --webhook-id <webhook_id> --enabled=false
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.webhooks.polling.update(
+    inbox_id="inbox_id",
+    webhook_id="webhook_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**webhook_id:** `WebhookId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `UpdatePollingWebhookRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.inboxes.webhooks.polling.<a href="src/agentmail/inboxes/webhooks/polling/client.py">delete</a>(...)</code></summary>
 <dl>
 <dd>
@@ -11553,10 +14061,9 @@ Rolling bounce and complaint rates for the organization. At each
 `period` grid point, the bounced (or complained) messages over the
 preceding `window` divided by the messages sent over the same window,
 with the send count alongside so you can see the volume behind
-it. This is the number AgentMail's account moderation acts on: a
-warning at a 5% bounce rate and suspension at 10%, evaluated over a
-rolling 24 hours once at least 1,000 messages were sent in that
-window. Defaults to the rolling 24-hour rate sampled hourly over the
+it. AgentMail weighs bounce and complaint signals when deciding
+whether to suspend an account's sending, so keep both rates low.
+Defaults to the rolling 24-hour rate sampled hourly over the
 last day; `start` must be within the last 90 days, `window` must be a
 whole multiple of `period`, and the range plus window divided by
 `period` must not exceed 1000 buckets.
@@ -11752,7 +14259,7 @@ client.organizations.get()
 <dl>
 <dd>
 
-Returns whether the organization is in [AgentMail Labs](https://docs.agentmail.to/calendar), which turns on features that are still in preview, such as calendar. Requires an organization-scoped API key.
+Returns whether the organization is in AgentMail Labs, which turns on features that are still in preview, such as [Agent Armor](https://docs.agentmail.to/agent-armor). Requires an organization-scoped API key.
 
 **CLI:**
 ```bash
@@ -12400,6 +14907,1008 @@ client.pods.api_keys.delete(
 <dd>
 
 **api_key_id:** `ApiKeyId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Pods AuditLogs
+<details><summary><code>client.pods.audit_logs.<a href="src/agentmail/pods/audit_logs/client.py">list</a>(...) -> ListAuditLogsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Every create, update, and delete in the pod, with who made it, when, and which resources
+it applied to. Paging, ordering, and the 60-second delay on ascending reads work as in
+[List Audit Logs](/api-reference/audit-logs/list).
+
+Requires the `audit_log_read` permission. An organization-scoped key can read any pod; a
+pod-scoped key reads only its own. An inbox-scoped key gets a `403`.
+See [Audit Log](/audit-log).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.audit_logs.list(
+    pod_id="pod_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[Limit]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_token:** `typing.Optional[PageToken]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**ascending:** `typing.Optional[Ascending]` 
+
+Read oldest first. Use `true` to poll: the page ends 60 seconds before now, and
+`next_page_token` is always returned.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**after:** `typing.Optional[After]` 
+
+Return events stored at or after this time, in UTC. Without `after` or a
+`page_token`, an ascending read starts at the oldest event kept.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**before:** `typing.Optional[Before]` — Return events stored before this time, in UTC. Must be later than `after`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Pods Credentials
+<details><summary><code>client.pods.credentials.<a href="src/agentmail/pods/credentials/client.py">list</a>(...) -> ListCredentialsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.credentials.list(
+    pod_id="pod_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[Limit]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_token:** `typing.Optional[PageToken]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**ascending:** `typing.Optional[bool]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**origin:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**rp_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**site:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.pods.credentials.<a href="src/agentmail/pods/credentials/client.py">create</a>(...) -> Credential</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+from agentmail.credentials import PasswordUser
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.credentials.create(
+    pod_id="pod_id",
+    request={
+        "type": "password",
+        "origin": "origin",
+        "user": PasswordUser(
+            name="name",
+        )
+    },
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `CreateCredentialRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.pods.credentials.<a href="src/agentmail/pods/credentials/client.py">register</a>(...) -> RegisterPasskeyResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+from agentmail.credentials import PublicKeyCredentialCreationOptions, PublicKeyCredentialRpEntity, PublicKeyCredentialUserEntity
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.credentials.register(
+    pod_id="pod_id",
+    origin="origin",
+    options=PublicKeyCredentialCreationOptions(
+        rp=PublicKeyCredentialRpEntity(),
+        user=PublicKeyCredentialUserEntity(
+            id="id",
+        ),
+        challenge="challenge",
+    ),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `RegisterPasskeyRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.pods.credentials.<a href="src/agentmail/pods/credentials/client.py">assert</a>(...) -> AssertCredentialResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+from agentmail.credentials import PublicKeyCredentialRequestOptions
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.credentials.assert_(
+    pod_id="pod_id",
+    origin="origin",
+    options=PublicKeyCredentialRequestOptions(
+        challenge="challenge",
+    ),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `AssertCredentialRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.pods.credentials.<a href="src/agentmail/pods/credentials/client.py">get</a>(...) -> Credential</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.credentials.get(
+    pod_id="pod_id",
+    credential_id="credential_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.pods.credentials.<a href="src/agentmail/pods/credentials/client.py">update</a>(...) -> Credential</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.credentials.update(
+    pod_id="pod_id",
+    credential_id="credential_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `UpdateCredentialRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.pods.credentials.<a href="src/agentmail/pods/credentials/client.py">rotate</a>(...) -> Credential</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.credentials.rotate(
+    pod_id="pod_id",
+    credential_id="credential_id",
+    request={
+        "type": "password"
+    },
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `RotateCredentialRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.pods.credentials.<a href="src/agentmail/pods/credentials/client.py">delete</a>(...)</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.credentials.delete(
+    pod_id="pod_id",
+    credential_id="credential_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.pods.credentials.<a href="src/agentmail/pods/credentials/client.py">retrieve</a>(...) -> RetrieveCredentialResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.credentials.retrieve(
+    pod_id="pod_id",
+    credential_id="credential_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `RetrieveCredentialRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.pods.credentials.<a href="src/agentmail/pods/credentials/client.py">sign</a>(...) -> SignCredentialResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.credentials.sign(
+    pod_id="pod_id",
+    credential_id="credential_id",
+    data="data",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `SignCredentialRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.pods.credentials.<a href="src/agentmail/pods/credentials/client.py">proxy</a>(...) -> ProxyCredentialResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Sends one request to the credential's API with its stored key added, and returns the API's whole answer as JSON.
+
+To stream the answer, or to call the API with its own SDK, use the stream route instead: see [Streaming API Calls With a Stored Key](https://docs.agentmail.to/proxy-stream).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.credentials.proxy(
+    pod_id="pod_id",
+    credential_id="credential_id",
+    url="url",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**credential_id:** `CredentialId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ProxyCredentialRequest` 
     
 </dd>
 </dl>
@@ -13342,6 +16851,259 @@ client.pods.drafts.get_attachment(
 </dl>
 </details>
 
+## Pods Forwarding
+<details><summary><code>client.pods.forwarding.<a href="src/agentmail/pods/forwarding/client.py">get</a>(...) -> Forwarding</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the forwarding this pod sets. Its inboxes that set no forwarding of their own use this
+list. When the pod sets nothing, `destinations` is `null` and the pod uses the organization's
+forwarding.
+
+**CLI:**
+```bash
+agentmail pods forwarding get --pod-id <pod_id>
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.forwarding.get(
+    pod_id="pod_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.pods.forwarding.<a href="src/agentmail/pods/forwarding/client.py">update</a>(...) -> UpdateForwardingResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Set the addresses this pod forwards to. The list replaces the pod's current one and the
+organization's list for this pod; lists are never combined. Send an empty list to stop
+forwarding in this pod even when the organization forwards. An address that is not verified is
+saved but receives nothing until it is verified.
+
+**CLI:**
+```bash
+agentmail pods forwarding update --pod-id <pod_id> --destinations ops@example.com
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.forwarding.update(
+    pod_id="pod_id",
+    destinations=[
+        "destinations",
+        "destinations"
+    ],
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `UpdateForwardingRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.pods.forwarding.<a href="src/agentmail/pods/forwarding/client.py">delete</a>(...) -> Forwarding</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Remove this pod's own forwarding, so the pod uses the organization's forwarding again. Verified
+addresses stay verified. Returns `not_found` when the pod sets no forwarding.
+
+**CLI:**
+```bash
+agentmail pods forwarding delete --pod-id <pod_id>
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.forwarding.delete(
+    pod_id="pod_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Pods Inboxes
 <details><summary><code>client.pods.inboxes.<a href="src/agentmail/pods/inboxes/client.py">list</a>(...) -> ListInboxesResponse</code></summary>
 <dl>
@@ -13820,6 +17582,8 @@ client.pods.inboxes.update(
 <dl>
 <dd>
 
+Deletion is asynchronous. A `202` means it has started. While it runs, requests for this inbox return `409` `resource_deleting`. Poll `GET /v0/pods/{pod_id}/inboxes/{inbox_id}` until it returns `404`, then the address is free. If the inbox still has its own API keys, delete returns `409` `cannot_delete`: revoke those keys first.
+
 **CLI:**
 ```bash
 agentmail pods inboxes delete --pod-id <pod_id> --inbox-id <inbox_id>
@@ -13847,8 +17611,8 @@ client = AgentMail(
 )
 
 client.pods.inboxes.delete(
-    pod_id="pod_id",
-    inbox_id="inbox_id",
+    pod_id="my-pod",
+    inbox_id="my-agent@agentmail.to",
 )
 
 ```
@@ -16297,6 +20061,101 @@ client.pods.webhooks.polling.create(
 </dl>
 </details>
 
+<details><summary><code>client.pods.webhooks.polling.<a href="src/agentmail/pods/webhooks/polling/client.py">update</a>(...) -> PollingWebhook</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Pause or resume a polling webhook created through this pod route.
+
+**CLI:**
+```bash
+agentmail pods webhooks polling update --pod-id <pod_id> --webhook-id <webhook_id> --enabled=false
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.webhooks.polling.update(
+    pod_id="pod_id",
+    webhook_id="webhook_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**webhook_id:** `WebhookId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `UpdatePollingWebhookRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.pods.webhooks.polling.<a href="src/agentmail/pods/webhooks/polling/client.py">delete</a>(...)</code></summary>
 <dl>
 <dd>
@@ -17190,7 +21049,8 @@ client.webhooks.polling.get(
 
 Creates a subscription the agent polls for events, and returns the `token` that reads it. Each
 organization, pod, and inbox holds at most 10 polling webhooks; a repeat create with the same
-`client_id` re-issues the token of the existing one instead of counting against that limit.
+`client_id` re-issues the token of the existing one instead of counting against that limit. While
+that one is disabled, the repeat create returns `409`: enable it first.
 
 **CLI:**
 ```bash
@@ -17241,6 +21101,93 @@ client.webhooks.polling.create(
 <dd>
 
 **request:** `CreatePollingWebhookRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.webhooks.polling.<a href="src/agentmail/webhooks/polling/client.py">update</a>(...) -> PollingWebhook</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Pause or resume a polling webhook with `enabled`. Disabling stops handing out events and revokes the
+current token; the subscription, its event types and the events that arrive meanwhile are kept.
+
+**CLI:**
+```bash
+agentmail webhooks polling update --webhook-id <webhook_id> --enabled=false
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.webhooks.polling.update(
+    webhook_id="webhook_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**webhook_id:** `WebhookId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `UpdatePollingWebhookRequest` 
     
 </dd>
 </dl>

@@ -14,9 +14,11 @@ from ..types.page_token import PageToken
 from .raw_client import AsyncRawInboxesClient, RawInboxesClient
 from .types.authorize_inbox_response import AuthorizeInboxResponse
 from .types.create_inbox_request import CreateInboxRequest
+from .types.deactivate_at import DeactivateAt
 from .types.display_name import DisplayName
 from .types.inbox import Inbox
 from .types.inbox_id import InboxId
+from .types.inbox_signature import InboxSignature
 from .types.inbox_status import InboxStatus
 from .types.list_inboxes_response import ListInboxesResponse
 from .types.search_inboxes_response import SearchInboxesResponse
@@ -26,9 +28,11 @@ if typing.TYPE_CHECKING:
     from .accounts.client import AccountsClient, AsyncAccountsClient
     from .api_keys.client import ApiKeysClient, AsyncApiKeysClient
     from .calendar.client import AsyncCalendarClient, CalendarClient
+    from .credentials.client import AsyncCredentialsClient, CredentialsClient
     from .drafts.client import AsyncDraftsClient, DraftsClient
     from .events.client import AsyncEventsClient, EventsClient
     from .files.client import AsyncFilesClient, FilesClient
+    from .forwarding.client import AsyncForwardingClient, ForwardingClient
     from .lists.client import AsyncListsClient, ListsClient
     from .messages.client import AsyncMessagesClient, MessagesClient
     from .metrics.client import AsyncMetricsClient, MetricsClient
@@ -46,7 +50,9 @@ class InboxesClient:
         self._messages: typing.Optional[MessagesClient] = None
         self._drafts: typing.Optional[DraftsClient] = None
         self._webhooks: typing.Optional[WebhooksClient] = None
+        self._credentials: typing.Optional[CredentialsClient] = None
         self._lists: typing.Optional[ListsClient] = None
+        self._forwarding: typing.Optional[ForwardingClient] = None
         self._metrics: typing.Optional[MetricsClient] = None
         self._events: typing.Optional[EventsClient] = None
         self._api_keys: typing.Optional[ApiKeysClient] = None
@@ -227,6 +233,8 @@ class InboxesClient:
         *,
         display_name: typing.Optional[DisplayName] = OMIT,
         status: typing.Optional[InboxStatus] = OMIT,
+        deactivate_at: typing.Optional[DeactivateAt] = OMIT,
+        signature: typing.Optional[InboxSignature] = OMIT,
         metadata: typing.Optional[UpdateMetadata] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> Inbox:
@@ -236,8 +244,9 @@ class InboxesClient:
         agentmail inboxes update --inbox-id <inbox_id> --display-name "Updated Name"
         ```
 
-        To pause an inbox, set `status` to `paused`; set it back to `active` to
-        resume. See [Pausing an inbox](/inboxes#pausing-an-inbox).
+        To deactivate an inbox, set `status` to `deactivated`; set it back to
+        `active` to reactivate it. To deactivate it later, set `deactivate_at`.
+        See [Deactivating an inbox](/inboxes#deactivating-an-inbox).
 
         Parameters
         ----------
@@ -246,9 +255,17 @@ class InboxesClient:
         display_name : typing.Optional[DisplayName]
 
         status : typing.Optional[InboxStatus]
-            `paused` stops the inbox sending and receiving mail; `active` resumes
-            it. Mail that arrived while the inbox was paused is not delivered on
-            resume.
+            `deactivated` stops the inbox sending and receiving mail; `active`
+            reactivates it. Mail that arrived while the inbox was deactivated is
+            not delivered on reactivation.
+
+        deactivate_at : typing.Optional[DeactivateAt]
+            Schedule a deactivation, or move one already scheduled. Send null to
+            cancel it. Only an organization- or pod-scoped API key can change it;
+            an inbox-scoped key gets `403`.
+
+        signature : typing.Optional[InboxSignature]
+            Set or replace the inbox's signature. Send null to remove it.
 
         metadata : typing.Optional[UpdateMetadata]
             Metadata to merge into the inbox's existing metadata. Keys you include
@@ -256,7 +273,7 @@ class InboxesClient:
             single key, send it with a null value. To clear all metadata, send
             `metadata` as null. Sending an empty object is rejected; use null to
             clear. Each update must include at least one of `display_name`,
-            `status`, or `metadata`.
+            `status`, `deactivate_at`, `signature`, or `metadata`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -277,12 +294,20 @@ class InboxesClient:
         )
         """
         _response = self._raw_client.update(
-            inbox_id, display_name=display_name, status=status, metadata=metadata, request_options=request_options
+            inbox_id,
+            display_name=display_name,
+            status=status,
+            deactivate_at=deactivate_at,
+            signature=signature,
+            metadata=metadata,
+            request_options=request_options,
         )
         return _response.data
 
     def delete(self, inbox_id: InboxId, *, request_options: typing.Optional[RequestOptions] = None) -> None:
         """
+        Deletion is asynchronous. A `202` means it has started. While it runs, requests for this inbox return `409` `resource_deleting`. Poll `GET /v0/inboxes/{inbox_id}` until it returns `404`, then the address is free. If the inbox still has its own API keys, delete returns `409` `cannot_delete`: revoke those keys first.
+
         **CLI:**
         ```bash
         agentmail inboxes delete --inbox-id <inbox_id>
@@ -307,7 +332,7 @@ class InboxesClient:
             api_key="YOUR_API_KEY",
         )
         client.inboxes.delete(
-            inbox_id="inbox_id",
+            inbox_id="my-agent@agentmail.to",
         )
         """
         _response = self._raw_client.delete(inbox_id, request_options=request_options)
@@ -393,12 +418,28 @@ class InboxesClient:
         return self._webhooks
 
     @property
+    def credentials(self):
+        if self._credentials is None:
+            from .credentials.client import CredentialsClient  # noqa: E402
+
+            self._credentials = CredentialsClient(client_wrapper=self._client_wrapper)
+        return self._credentials
+
+    @property
     def lists(self):
         if self._lists is None:
             from .lists.client import ListsClient  # noqa: E402
 
             self._lists = ListsClient(client_wrapper=self._client_wrapper)
         return self._lists
+
+    @property
+    def forwarding(self):
+        if self._forwarding is None:
+            from .forwarding.client import ForwardingClient  # noqa: E402
+
+            self._forwarding = ForwardingClient(client_wrapper=self._client_wrapper)
+        return self._forwarding
 
     @property
     def metrics(self):
@@ -457,7 +498,9 @@ class AsyncInboxesClient:
         self._messages: typing.Optional[AsyncMessagesClient] = None
         self._drafts: typing.Optional[AsyncDraftsClient] = None
         self._webhooks: typing.Optional[AsyncWebhooksClient] = None
+        self._credentials: typing.Optional[AsyncCredentialsClient] = None
         self._lists: typing.Optional[AsyncListsClient] = None
+        self._forwarding: typing.Optional[AsyncForwardingClient] = None
         self._metrics: typing.Optional[AsyncMetricsClient] = None
         self._events: typing.Optional[AsyncEventsClient] = None
         self._api_keys: typing.Optional[AsyncApiKeysClient] = None
@@ -672,6 +715,8 @@ class AsyncInboxesClient:
         *,
         display_name: typing.Optional[DisplayName] = OMIT,
         status: typing.Optional[InboxStatus] = OMIT,
+        deactivate_at: typing.Optional[DeactivateAt] = OMIT,
+        signature: typing.Optional[InboxSignature] = OMIT,
         metadata: typing.Optional[UpdateMetadata] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> Inbox:
@@ -681,8 +726,9 @@ class AsyncInboxesClient:
         agentmail inboxes update --inbox-id <inbox_id> --display-name "Updated Name"
         ```
 
-        To pause an inbox, set `status` to `paused`; set it back to `active` to
-        resume. See [Pausing an inbox](/inboxes#pausing-an-inbox).
+        To deactivate an inbox, set `status` to `deactivated`; set it back to
+        `active` to reactivate it. To deactivate it later, set `deactivate_at`.
+        See [Deactivating an inbox](/inboxes#deactivating-an-inbox).
 
         Parameters
         ----------
@@ -691,9 +737,17 @@ class AsyncInboxesClient:
         display_name : typing.Optional[DisplayName]
 
         status : typing.Optional[InboxStatus]
-            `paused` stops the inbox sending and receiving mail; `active` resumes
-            it. Mail that arrived while the inbox was paused is not delivered on
-            resume.
+            `deactivated` stops the inbox sending and receiving mail; `active`
+            reactivates it. Mail that arrived while the inbox was deactivated is
+            not delivered on reactivation.
+
+        deactivate_at : typing.Optional[DeactivateAt]
+            Schedule a deactivation, or move one already scheduled. Send null to
+            cancel it. Only an organization- or pod-scoped API key can change it;
+            an inbox-scoped key gets `403`.
+
+        signature : typing.Optional[InboxSignature]
+            Set or replace the inbox's signature. Send null to remove it.
 
         metadata : typing.Optional[UpdateMetadata]
             Metadata to merge into the inbox's existing metadata. Keys you include
@@ -701,7 +755,7 @@ class AsyncInboxesClient:
             single key, send it with a null value. To clear all metadata, send
             `metadata` as null. Sending an empty object is rejected; use null to
             clear. Each update must include at least one of `display_name`,
-            `status`, or `metadata`.
+            `status`, `deactivate_at`, `signature`, or `metadata`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -730,12 +784,20 @@ class AsyncInboxesClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.update(
-            inbox_id, display_name=display_name, status=status, metadata=metadata, request_options=request_options
+            inbox_id,
+            display_name=display_name,
+            status=status,
+            deactivate_at=deactivate_at,
+            signature=signature,
+            metadata=metadata,
+            request_options=request_options,
         )
         return _response.data
 
     async def delete(self, inbox_id: InboxId, *, request_options: typing.Optional[RequestOptions] = None) -> None:
         """
+        Deletion is asynchronous. A `202` means it has started. While it runs, requests for this inbox return `409` `resource_deleting`. Poll `GET /v0/inboxes/{inbox_id}` until it returns `404`, then the address is free. If the inbox still has its own API keys, delete returns `409` `cannot_delete`: revoke those keys first.
+
         **CLI:**
         ```bash
         agentmail inboxes delete --inbox-id <inbox_id>
@@ -765,7 +827,7 @@ class AsyncInboxesClient:
 
         async def main() -> None:
             await client.inboxes.delete(
-                inbox_id="inbox_id",
+                inbox_id="my-agent@agentmail.to",
             )
 
 
@@ -862,12 +924,28 @@ class AsyncInboxesClient:
         return self._webhooks
 
     @property
+    def credentials(self):
+        if self._credentials is None:
+            from .credentials.client import AsyncCredentialsClient  # noqa: E402
+
+            self._credentials = AsyncCredentialsClient(client_wrapper=self._client_wrapper)
+        return self._credentials
+
+    @property
     def lists(self):
         if self._lists is None:
             from .lists.client import AsyncListsClient  # noqa: E402
 
             self._lists = AsyncListsClient(client_wrapper=self._client_wrapper)
         return self._lists
+
+    @property
+    def forwarding(self):
+        if self._forwarding is None:
+            from .forwarding.client import AsyncForwardingClient  # noqa: E402
+
+            self._forwarding = AsyncForwardingClient(client_wrapper=self._client_wrapper)
+        return self._forwarding
 
     @property
     def metrics(self):

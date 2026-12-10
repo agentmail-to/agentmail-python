@@ -9,6 +9,8 @@ tests/utils/test_query_encoding.py
 # Generated releases must retain the security checks run by that workflow.
 tests/test_security_requirements.py
 
-# Send endpoints are not retried automatically without an Idempotency-Key (no duplicate emails).
+# Preserve the send retry guard and its regression tests across regeneration.
+# Reconcile upstream Fern changes to this core file when updating the generator.
 src/agentmail/core/http_client.py
 tests/custom/test_send_retries.py
+tests/custom/test_send_retry_headers.py

@@ -22,6 +22,7 @@ from .thread_recipients import ThreadRecipients
 from .thread_senders import ThreadSenders
 from .thread_sent_timestamp import ThreadSentTimestamp
 from .thread_size import ThreadSize
+from .thread_smart_labels import ThreadSmartLabels
 from .thread_subject import ThreadSubject
 from .thread_timestamp import ThreadTimestamp
 from .thread_updated_at import ThreadUpdatedAt
@@ -31,6 +32,7 @@ class Thread(UncheckedBaseModel):
     inbox_id: InboxId
     thread_id: ThreadId
     labels: ThreadLabels
+    smart_labels: typing.Optional[ThreadSmartLabels] = None
     timestamp: ThreadTimestamp
     received_timestamp: typing.Optional[ThreadReceivedTimestamp] = None
     sent_timestamp: typing.Optional[ThreadSentTimestamp] = None

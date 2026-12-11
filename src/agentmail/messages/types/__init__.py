@@ -35,6 +35,7 @@ if typing.TYPE_CHECKING:
     from .message_references import MessageReferences
     from .message_reply_to import MessageReplyTo
     from .message_size import MessageSize
+    from .message_smart_label_scores import MessageSmartLabelScores
     from .message_subject import MessageSubject
     from .message_text import MessageText
     from .message_timestamp import MessageTimestamp
@@ -90,6 +91,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "MessageReferences": ".message_references",
     "MessageReplyTo": ".message_reply_to",
     "MessageSize": ".message_size",
+    "MessageSmartLabelScores": ".message_smart_label_scores",
     "MessageSubject": ".message_subject",
     "MessageText": ".message_text",
     "MessageTimestamp": ".message_timestamp",
@@ -169,6 +171,7 @@ __all__ = [
     "MessageReferences",
     "MessageReplyTo",
     "MessageSize",
+    "MessageSmartLabelScores",
     "MessageSubject",
     "MessageText",
     "MessageTimestamp",

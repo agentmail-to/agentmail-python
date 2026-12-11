@@ -12,7 +12,6 @@ from .credential_public_key import CredentialPublicKey
 class Credential(CredentialItem):
     public_key: typing.Optional[CredentialPublicKey] = None
     version: int
-    use_count: typing.Optional[int] = None
     last_used_at: typing.Optional[dt.datetime] = None
 
     if IS_PYDANTIC_V2:

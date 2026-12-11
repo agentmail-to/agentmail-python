@@ -18,6 +18,7 @@ if typing.TYPE_CHECKING:
         inboxes,
         lists,
         metrics,
+        smart_labels,
         threads,
         webhooks,
     )
@@ -38,6 +39,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "inboxes": ".inboxes",
     "lists": ".lists",
     "metrics": ".metrics",
+    "smart_labels": ".smart_labels",
     "threads": ".threads",
     "webhooks": ".webhooks",
 }
@@ -81,6 +83,7 @@ __all__ = [
     "inboxes",
     "lists",
     "metrics",
+    "smart_labels",
     "threads",
     "webhooks",
 ]

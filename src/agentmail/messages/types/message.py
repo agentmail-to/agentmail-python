@@ -26,6 +26,7 @@ from .message_opened_at import MessageOpenedAt
 from .message_preview import MessagePreview
 from .message_references import MessageReferences
 from .message_size import MessageSize
+from .message_smart_label_scores import MessageSmartLabelScores
 from .message_subject import MessageSubject
 from .message_text import MessageText
 from .message_timestamp import MessageTimestamp
@@ -71,6 +72,7 @@ class Message(UncheckedBaseModel):
     references: typing.Optional[MessageReferences] = None
     headers: typing.Optional[MessageHeaders] = None
     authentication_results: typing.Optional[MessageAuthenticationResults] = None
+    smart_label_scores: typing.Optional[MessageSmartLabelScores] = None
     agent_armor: typing.Optional[AgentArmorResult] = None
     size: MessageSize
     updated_at: MessageUpdatedAt

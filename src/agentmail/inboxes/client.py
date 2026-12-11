@@ -36,6 +36,7 @@ if typing.TYPE_CHECKING:
     from .lists.client import AsyncListsClient, ListsClient
     from .messages.client import AsyncMessagesClient, MessagesClient
     from .metrics.client import AsyncMetricsClient, MetricsClient
+    from .smart_labels.client import AsyncSmartLabelsClient, SmartLabelsClient
     from .threads.client import AsyncThreadsClient, ThreadsClient
     from .webhooks.client import AsyncWebhooksClient, WebhooksClient
 # this is used as the default value for optional parameters
@@ -53,6 +54,7 @@ class InboxesClient:
         self._credentials: typing.Optional[CredentialsClient] = None
         self._lists: typing.Optional[ListsClient] = None
         self._forwarding: typing.Optional[ForwardingClient] = None
+        self._smart_labels: typing.Optional[SmartLabelsClient] = None
         self._metrics: typing.Optional[MetricsClient] = None
         self._events: typing.Optional[EventsClient] = None
         self._api_keys: typing.Optional[ApiKeysClient] = None
@@ -442,6 +444,14 @@ class InboxesClient:
         return self._forwarding
 
     @property
+    def smart_labels(self):
+        if self._smart_labels is None:
+            from .smart_labels.client import SmartLabelsClient  # noqa: E402
+
+            self._smart_labels = SmartLabelsClient(client_wrapper=self._client_wrapper)
+        return self._smart_labels
+
+    @property
     def metrics(self):
         if self._metrics is None:
             from .metrics.client import MetricsClient  # noqa: E402
@@ -501,6 +511,7 @@ class AsyncInboxesClient:
         self._credentials: typing.Optional[AsyncCredentialsClient] = None
         self._lists: typing.Optional[AsyncListsClient] = None
         self._forwarding: typing.Optional[AsyncForwardingClient] = None
+        self._smart_labels: typing.Optional[AsyncSmartLabelsClient] = None
         self._metrics: typing.Optional[AsyncMetricsClient] = None
         self._events: typing.Optional[AsyncEventsClient] = None
         self._api_keys: typing.Optional[AsyncApiKeysClient] = None
@@ -946,6 +957,14 @@ class AsyncInboxesClient:
 
             self._forwarding = AsyncForwardingClient(client_wrapper=self._client_wrapper)
         return self._forwarding
+
+    @property
+    def smart_labels(self):
+        if self._smart_labels is None:
+            from .smart_labels.client import AsyncSmartLabelsClient  # noqa: E402
+
+            self._smart_labels = AsyncSmartLabelsClient(client_wrapper=self._client_wrapper)
+        return self._smart_labels
 
     @property
     def metrics(self):

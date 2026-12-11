@@ -24,6 +24,7 @@ if typing.TYPE_CHECKING:
     from .thread_senders import ThreadSenders
     from .thread_sent_timestamp import ThreadSentTimestamp
     from .thread_size import ThreadSize
+    from .thread_smart_labels import ThreadSmartLabels
     from .thread_subject import ThreadSubject
     from .thread_timestamp import ThreadTimestamp
     from .thread_updated_at import ThreadUpdatedAt
@@ -48,6 +49,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ThreadSenders": ".thread_senders",
     "ThreadSentTimestamp": ".thread_sent_timestamp",
     "ThreadSize": ".thread_size",
+    "ThreadSmartLabels": ".thread_smart_labels",
     "ThreadSubject": ".thread_subject",
     "ThreadTimestamp": ".thread_timestamp",
     "ThreadUpdatedAt": ".thread_updated_at",
@@ -96,6 +98,7 @@ __all__ = [
     "ThreadSenders",
     "ThreadSentTimestamp",
     "ThreadSize",
+    "ThreadSmartLabels",
     "ThreadSubject",
     "ThreadTimestamp",
     "ThreadUpdatedAt",

@@ -17,6 +17,7 @@ if typing.TYPE_CHECKING:
     from .apps.client import AppsClient, AsyncAppsClient
     from .audit_logs.client import AsyncAuditLogsClient, AuditLogsClient
     from .auth.client import AsyncAuthClient, AuthClient
+    from .browsers.client import AsyncBrowsersClient, BrowsersClient
     from .credentials.client import AsyncCredentialsClient, CredentialsClient
     from .domains.client import AsyncDomainsClient, DomainsClient
     from .drafts.client import AsyncDraftsClient, DraftsClient
@@ -107,6 +108,7 @@ class AgentMail:
         self._apps: typing.Optional[AppsClient] = None
         self._audit_logs: typing.Optional[AuditLogsClient] = None
         self._auth: typing.Optional[AuthClient] = None
+        self._browsers: typing.Optional[BrowsersClient] = None
         self._credentials: typing.Optional[CredentialsClient] = None
         self._domains: typing.Optional[DomainsClient] = None
         self._drafts: typing.Optional[DraftsClient] = None
@@ -189,6 +191,14 @@ class AgentMail:
 
             self._auth = AuthClient(client_wrapper=self._client_wrapper)
         return self._auth
+
+    @property
+    def browsers(self):
+        if self._browsers is None:
+            from .browsers.client import BrowsersClient  # noqa: E402
+
+            self._browsers = BrowsersClient(client_wrapper=self._client_wrapper)
+        return self._browsers
 
     @property
     def credentials(self):
@@ -346,6 +356,7 @@ class AsyncAgentMail:
         self._apps: typing.Optional[AsyncAppsClient] = None
         self._audit_logs: typing.Optional[AsyncAuditLogsClient] = None
         self._auth: typing.Optional[AsyncAuthClient] = None
+        self._browsers: typing.Optional[AsyncBrowsersClient] = None
         self._credentials: typing.Optional[AsyncCredentialsClient] = None
         self._domains: typing.Optional[AsyncDomainsClient] = None
         self._drafts: typing.Optional[AsyncDraftsClient] = None
@@ -428,6 +439,14 @@ class AsyncAgentMail:
 
             self._auth = AsyncAuthClient(client_wrapper=self._client_wrapper)
         return self._auth
+
+    @property
+    def browsers(self):
+        if self._browsers is None:
+            from .browsers.client import AsyncBrowsersClient  # noqa: E402
+
+            self._browsers = AsyncBrowsersClient(client_wrapper=self._client_wrapper)
+        return self._browsers
 
     @property
     def credentials(self):

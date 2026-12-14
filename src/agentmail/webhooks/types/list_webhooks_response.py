@@ -8,14 +8,14 @@ from ...core.unchecked_base_model import UncheckedBaseModel
 from ...types.count import Count
 from ...types.limit import Limit
 from ...types.page_token import PageToken
-from .webhook import Webhook
+from .webhook_item import WebhookItem
 
 
 class ListWebhooksResponse(UncheckedBaseModel):
     count: Count
     limit: typing.Optional[Limit] = None
     next_page_token: typing.Optional[PageToken] = None
-    webhooks: typing.List[Webhook] = pydantic.Field()
+    webhooks: typing.List[WebhookItem] = pydantic.Field()
     """
     Ordered by `created_at` descending.
     """

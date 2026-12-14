@@ -287,6 +287,9 @@ class ApiKeyPermissions(UncheckedBaseModel):
     credential_delete: typing.Optional[bool] = None
     credential_retrieve: typing.Optional[bool] = None
     credential_use: typing.Optional[bool] = None
+    browser_read: typing.Optional[bool] = None
+    browser_create: typing.Optional[bool] = None
+    browser_update: typing.Optional[bool] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

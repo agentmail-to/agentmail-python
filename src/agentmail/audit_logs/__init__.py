@@ -17,7 +17,6 @@ if typing.TYPE_CHECKING:
         AuditLogRequest,
         AuditLogTarget,
         ListAuditLogsResponse,
-        NullableAuditLogChangeValue,
     )
 _dynamic_imports: typing.Dict[str, str] = {
     "AuditLog": ".types",
@@ -30,7 +29,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "AuditLogRequest": ".types",
     "AuditLogTarget": ".types",
     "ListAuditLogsResponse": ".types",
-    "NullableAuditLogChangeValue": ".types",
 }
 
 
@@ -66,5 +64,4 @@ __all__ = [
     "AuditLogRequest",
     "AuditLogTarget",
     "ListAuditLogsResponse",
-    "NullableAuditLogChangeValue",
 ]

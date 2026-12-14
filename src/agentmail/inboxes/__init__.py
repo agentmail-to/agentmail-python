@@ -28,6 +28,7 @@ if typing.TYPE_CHECKING:
     from . import (
         accounts,
         api_keys,
+        browsers,
         calendar,
         credentials,
         drafts,
@@ -61,6 +62,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "UpdateMetadata": ".types",
     "accounts": ".accounts",
     "api_keys": ".api_keys",
+    "browsers": ".browsers",
     "calendar": ".calendar",
     "credentials": ".credentials",
     "drafts": ".drafts",
@@ -117,6 +119,7 @@ __all__ = [
     "UpdateMetadata",
     "accounts",
     "api_keys",
+    "browsers",
     "calendar",
     "credentials",
     "drafts",

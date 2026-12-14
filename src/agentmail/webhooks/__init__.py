@@ -23,6 +23,7 @@ if typing.TYPE_CHECKING:
         WebhookHeaderNamesResponse,
         WebhookHeaders,
         WebhookId,
+        WebhookItem,
     )
     from . import events, polling
     from .events import SvixId, SvixSignature, SvixTimestamp
@@ -66,6 +67,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "WebhookHeaderNamesResponse": ".types",
     "WebhookHeaders": ".types",
     "WebhookId": ".types",
+    "WebhookItem": ".types",
     "events": ".events",
     "polling": ".polling",
 }
@@ -121,6 +123,7 @@ __all__ = [
     "WebhookHeaderNamesResponse",
     "WebhookHeaders",
     "WebhookId",
+    "WebhookItem",
     "events",
     "polling",
 ]

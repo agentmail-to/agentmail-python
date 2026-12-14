@@ -20,6 +20,7 @@ if typing.TYPE_CHECKING:
     from .accounts.client import AccountsClient, AsyncAccountsClient
     from .api_keys.client import ApiKeysClient, AsyncApiKeysClient
     from .audit_logs.client import AsyncAuditLogsClient, AuditLogsClient
+    from .browsers.client import AsyncBrowsersClient, BrowsersClient
     from .credentials.client import AsyncCredentialsClient, CredentialsClient
     from .domains.client import AsyncDomainsClient, DomainsClient
     from .drafts.client import AsyncDraftsClient, DraftsClient
@@ -44,6 +45,7 @@ class PodsClient:
         self._webhooks: typing.Optional[WebhooksClient] = None
         self._domains: typing.Optional[DomainsClient] = None
         self._credentials: typing.Optional[CredentialsClient] = None
+        self._browsers: typing.Optional[BrowsersClient] = None
         self._lists: typing.Optional[ListsClient] = None
         self._forwarding: typing.Optional[ForwardingClient] = None
         self._smart_labels: typing.Optional[SmartLabelsClient] = None
@@ -257,6 +259,14 @@ class PodsClient:
         return self._credentials
 
     @property
+    def browsers(self):
+        if self._browsers is None:
+            from .browsers.client import BrowsersClient  # noqa: E402
+
+            self._browsers = BrowsersClient(client_wrapper=self._client_wrapper)
+        return self._browsers
+
+    @property
     def lists(self):
         if self._lists is None:
             from .lists.client import ListsClient  # noqa: E402
@@ -323,6 +333,7 @@ class AsyncPodsClient:
         self._webhooks: typing.Optional[AsyncWebhooksClient] = None
         self._domains: typing.Optional[AsyncDomainsClient] = None
         self._credentials: typing.Optional[AsyncCredentialsClient] = None
+        self._browsers: typing.Optional[AsyncBrowsersClient] = None
         self._lists: typing.Optional[AsyncListsClient] = None
         self._forwarding: typing.Optional[AsyncForwardingClient] = None
         self._smart_labels: typing.Optional[AsyncSmartLabelsClient] = None
@@ -566,6 +577,14 @@ class AsyncPodsClient:
 
             self._credentials = AsyncCredentialsClient(client_wrapper=self._client_wrapper)
         return self._credentials
+
+    @property
+    def browsers(self):
+        if self._browsers is None:
+            from .browsers.client import AsyncBrowsersClient  # noqa: E402
+
+            self._browsers = AsyncBrowsersClient(client_wrapper=self._client_wrapper)
+        return self._browsers
 
     @property
     def lists(self):

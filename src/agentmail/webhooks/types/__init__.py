@@ -22,6 +22,7 @@ if typing.TYPE_CHECKING:
     from .webhook_header_names_response import WebhookHeaderNamesResponse
     from .webhook_headers import WebhookHeaders
     from .webhook_id import WebhookId
+    from .webhook_item import WebhookItem
 _dynamic_imports: typing.Dict[str, str] = {
     "ClientId": ".client_id",
     "CreateInboxWebhookRequest": ".create_inbox_webhook_request",
@@ -39,6 +40,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "WebhookHeaderNamesResponse": ".webhook_header_names_response",
     "WebhookHeaders": ".webhook_headers",
     "WebhookId": ".webhook_id",
+    "WebhookItem": ".webhook_item",
 }
 
 
@@ -80,4 +82,5 @@ __all__ = [
     "WebhookHeaderNamesResponse",
     "WebhookHeaders",
     "WebhookId",
+    "WebhookItem",
 ]

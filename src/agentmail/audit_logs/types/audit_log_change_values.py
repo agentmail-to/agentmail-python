@@ -2,6 +2,6 @@
 
 import typing
 
-from .nullable_audit_log_change_value import NullableAuditLogChangeValue
+from .audit_log_change_value import AuditLogChangeValue
 
-AuditLogChangeValues = typing.Dict[str, NullableAuditLogChangeValue]
+AuditLogChangeValues = typing.Dict[str, typing.Optional[AuditLogChangeValue]]

@@ -9,6 +9,7 @@ from .browser_item import BrowserItem
 
 class Browser(BrowserItem):
     cdp_url: typing.Optional[str] = None
+    live_url: typing.Optional[str] = None
     extension_url: typing.Optional[str] = None
 
     if IS_PYDANTIC_V2:

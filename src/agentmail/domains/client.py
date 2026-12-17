@@ -14,6 +14,7 @@ from .types.domain_name import DomainName
 from .types.feedback_enabled import FeedbackEnabled
 from .types.get_setup_link_response import GetSetupLinkResponse
 from .types.inbound_enabled import InboundEnabled
+from .types.include_organization import IncludeOrganization
 from .types.list_domains_response import ListDomainsResponse
 from .types.subdomains_enabled import SubdomainsEnabled
 from .types.tracking_enabled import TrackingEnabled
@@ -43,6 +44,7 @@ class DomainsClient:
         limit: typing.Optional[Limit] = None,
         page_token: typing.Optional[PageToken] = None,
         ascending: typing.Optional[Ascending] = None,
+        include_organization: typing.Optional[IncludeOrganization] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ListDomainsResponse:
         """
@@ -58,6 +60,8 @@ class DomainsClient:
         page_token : typing.Optional[PageToken]
 
         ascending : typing.Optional[Ascending]
+
+        include_organization : typing.Optional[IncludeOrganization]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -76,7 +80,11 @@ class DomainsClient:
         client.domains.list()
         """
         _response = self._raw_client.list(
-            limit=limit, page_token=page_token, ascending=ascending, request_options=request_options
+            limit=limit,
+            page_token=page_token,
+            ascending=ascending,
+            include_organization=include_organization,
+            request_options=request_options,
         )
         return _response.data
 
@@ -385,6 +393,7 @@ class AsyncDomainsClient:
         limit: typing.Optional[Limit] = None,
         page_token: typing.Optional[PageToken] = None,
         ascending: typing.Optional[Ascending] = None,
+        include_organization: typing.Optional[IncludeOrganization] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ListDomainsResponse:
         """
@@ -400,6 +409,8 @@ class AsyncDomainsClient:
         page_token : typing.Optional[PageToken]
 
         ascending : typing.Optional[Ascending]
+
+        include_organization : typing.Optional[IncludeOrganization]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -426,7 +437,11 @@ class AsyncDomainsClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.list(
-            limit=limit, page_token=page_token, ascending=ascending, request_options=request_options
+            limit=limit,
+            page_token=page_token,
+            ascending=ascending,
+            include_organization=include_organization,
+            request_options=request_options,
         )
         return _response.data
 

@@ -16,6 +16,7 @@ from ...domains.types.domain_id import DomainId
 from ...domains.types.domain_name import DomainName
 from ...domains.types.feedback_enabled import FeedbackEnabled
 from ...domains.types.inbound_enabled import InboundEnabled
+from ...domains.types.include_organization import IncludeOrganization
 from ...domains.types.list_domains_response import ListDomainsResponse
 from ...domains.types.subdomains_enabled import SubdomainsEnabled
 from ...domains.types.tracking_enabled import TrackingEnabled
@@ -45,6 +46,7 @@ class RawDomainsClient:
         limit: typing.Optional[Limit] = None,
         page_token: typing.Optional[PageToken] = None,
         ascending: typing.Optional[Ascending] = None,
+        include_organization: typing.Optional[IncludeOrganization] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[ListDomainsResponse]:
         """
@@ -63,6 +65,8 @@ class RawDomainsClient:
 
         ascending : typing.Optional[Ascending]
 
+        include_organization : typing.Optional[IncludeOrganization]
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -78,6 +82,7 @@ class RawDomainsClient:
                 "limit": limit,
                 "page_token": page_token,
                 "ascending": ascending,
+                "include_organization": include_organization,
             },
             request_options=request_options,
         )
@@ -532,6 +537,7 @@ class AsyncRawDomainsClient:
         limit: typing.Optional[Limit] = None,
         page_token: typing.Optional[PageToken] = None,
         ascending: typing.Optional[Ascending] = None,
+        include_organization: typing.Optional[IncludeOrganization] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[ListDomainsResponse]:
         """
@@ -550,6 +556,8 @@ class AsyncRawDomainsClient:
 
         ascending : typing.Optional[Ascending]
 
+        include_organization : typing.Optional[IncludeOrganization]
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -565,6 +573,7 @@ class AsyncRawDomainsClient:
                 "limit": limit,
                 "page_token": page_token,
                 "ascending": ascending,
+                "include_organization": include_organization,
             },
             request_options=request_options,
         )

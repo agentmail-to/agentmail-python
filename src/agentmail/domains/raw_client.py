@@ -26,6 +26,7 @@ from .types.domain_name import DomainName
 from .types.feedback_enabled import FeedbackEnabled
 from .types.get_setup_link_response import GetSetupLinkResponse
 from .types.inbound_enabled import InboundEnabled
+from .types.include_organization import IncludeOrganization
 from .types.list_domains_response import ListDomainsResponse
 from .types.subdomains_enabled import SubdomainsEnabled
 from .types.tracking_enabled import TrackingEnabled
@@ -45,6 +46,7 @@ class RawDomainsClient:
         limit: typing.Optional[Limit] = None,
         page_token: typing.Optional[PageToken] = None,
         ascending: typing.Optional[Ascending] = None,
+        include_organization: typing.Optional[IncludeOrganization] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[ListDomainsResponse]:
         """
@@ -61,6 +63,8 @@ class RawDomainsClient:
 
         ascending : typing.Optional[Ascending]
 
+        include_organization : typing.Optional[IncludeOrganization]
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -76,6 +80,7 @@ class RawDomainsClient:
                 "limit": limit,
                 "page_token": page_token,
                 "ascending": ascending,
+                "include_organization": include_organization,
             },
             request_options=request_options,
         )
@@ -601,6 +606,7 @@ class AsyncRawDomainsClient:
         limit: typing.Optional[Limit] = None,
         page_token: typing.Optional[PageToken] = None,
         ascending: typing.Optional[Ascending] = None,
+        include_organization: typing.Optional[IncludeOrganization] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[ListDomainsResponse]:
         """
@@ -617,6 +623,8 @@ class AsyncRawDomainsClient:
 
         ascending : typing.Optional[Ascending]
 
+        include_organization : typing.Optional[IncludeOrganization]
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -632,6 +640,7 @@ class AsyncRawDomainsClient:
                 "limit": limit,
                 "page_token": page_token,
                 "ascending": ascending,
+                "include_organization": include_organization,
             },
             request_options=request_options,
         )

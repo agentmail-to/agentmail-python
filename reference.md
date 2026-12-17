@@ -4139,6 +4139,14 @@ client.domains.list()
 <dl>
 <dd>
 
+**include_organization:** `typing.Optional[IncludeOrganization]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -17145,6 +17153,14 @@ client.pods.domains.list(
 <dd>
 
 **ascending:** `typing.Optional[Ascending]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include_organization:** `typing.Optional[IncludeOrganization]` 
     
 </dd>
 </dl>

@@ -11,6 +11,7 @@ from ...core.jsonable_encoder import jsonable_encoder
 from ...core.parse_error import ParsingError
 from ...core.request_options import RequestOptions
 from ...core.unchecked_base_model import construct_type
+from ...domains.types.client_id import ClientId
 from ...domains.types.domain import Domain
 from ...domains.types.domain_id import DomainId
 from ...domains.types.domain_name import DomainName
@@ -96,6 +97,89 @@ class RawDomainsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        construct_type(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except pydantic_ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def search(
+        self,
+        pod_id: PodId,
+        *,
+        q: str,
+        limit: typing.Optional[Limit] = None,
+        page_token: typing.Optional[PageToken] = None,
+        include_organization: typing.Optional[IncludeOrganization] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[ListDomainsResponse]:
+        """
+        Parameters
+        ----------
+        pod_id : PodId
+
+        q : str
+
+        limit : typing.Optional[Limit]
+
+        page_token : typing.Optional[PageToken]
+
+        include_organization : typing.Optional[IncludeOrganization]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[ListDomainsResponse]
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v0/pods/{jsonable_encoder(pod_id)}/domains/search",
+            base_url=self._client_wrapper.get_environment().http,
+            method="GET",
+            params={
+                "q": q,
+                "limit": limit,
+                "page_token": page_token,
+                "include_organization": include_organization,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    ListDomainsResponse,
+                    construct_type(
+                        type_=ListDomainsResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise errors_validation_error_ValidationError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ValidationErrorResponse,
+                        construct_type(
+                            type_=ValidationErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 404:
                 raise NotFoundError(
                     headers=dict(_response.headers),
@@ -244,6 +328,7 @@ class RawDomainsClient:
         pod_id: PodId,
         *,
         domain: DomainName,
+        client_id: typing.Optional[ClientId] = OMIT,
         allow_conflicting_provider: typing.Optional[bool] = OMIT,
         feedback_enabled: typing.Optional[FeedbackEnabled] = OMIT,
         inbound_enabled: typing.Optional[InboundEnabled] = OMIT,
@@ -262,6 +347,8 @@ class RawDomainsClient:
         pod_id : PodId
 
         domain : DomainName
+
+        client_id : typing.Optional[ClientId]
 
         allow_conflicting_provider : typing.Optional[bool]
             Allow registration when the domain already has Google Workspace MX records.
@@ -292,6 +379,7 @@ class RawDomainsClient:
             method="POST",
             json={
                 "domain": domain,
+                "client_id": client_id,
                 "allow_conflicting_provider": allow_conflicting_provider,
                 "feedback_enabled": feedback_enabled,
                 "inbound_enabled": inbound_enabled,
@@ -607,6 +695,89 @@ class AsyncRawDomainsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    async def search(
+        self,
+        pod_id: PodId,
+        *,
+        q: str,
+        limit: typing.Optional[Limit] = None,
+        page_token: typing.Optional[PageToken] = None,
+        include_organization: typing.Optional[IncludeOrganization] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[ListDomainsResponse]:
+        """
+        Parameters
+        ----------
+        pod_id : PodId
+
+        q : str
+
+        limit : typing.Optional[Limit]
+
+        page_token : typing.Optional[PageToken]
+
+        include_organization : typing.Optional[IncludeOrganization]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[ListDomainsResponse]
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v0/pods/{jsonable_encoder(pod_id)}/domains/search",
+            base_url=self._client_wrapper.get_environment().http,
+            method="GET",
+            params={
+                "q": q,
+                "limit": limit,
+                "page_token": page_token,
+                "include_organization": include_organization,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    ListDomainsResponse,
+                    construct_type(
+                        type_=ListDomainsResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise errors_validation_error_ValidationError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ValidationErrorResponse,
+                        construct_type(
+                            type_=ValidationErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        construct_type(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except pydantic_ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     async def get(
         self, pod_id: PodId, domain_id: DomainId, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[Domain]:
@@ -736,6 +907,7 @@ class AsyncRawDomainsClient:
         pod_id: PodId,
         *,
         domain: DomainName,
+        client_id: typing.Optional[ClientId] = OMIT,
         allow_conflicting_provider: typing.Optional[bool] = OMIT,
         feedback_enabled: typing.Optional[FeedbackEnabled] = OMIT,
         inbound_enabled: typing.Optional[InboundEnabled] = OMIT,
@@ -754,6 +926,8 @@ class AsyncRawDomainsClient:
         pod_id : PodId
 
         domain : DomainName
+
+        client_id : typing.Optional[ClientId]
 
         allow_conflicting_provider : typing.Optional[bool]
             Allow registration when the domain already has Google Workspace MX records.
@@ -784,6 +958,7 @@ class AsyncRawDomainsClient:
             method="POST",
             json={
                 "domain": domain,
+                "client_id": client_id,
                 "allow_conflicting_provider": allow_conflicting_provider,
                 "feedback_enabled": feedback_enabled,
                 "inbound_enabled": inbound_enabled,

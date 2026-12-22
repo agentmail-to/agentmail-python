@@ -5,6 +5,7 @@ import typing
 import pydantic
 from ...core.pydantic_utilities import IS_PYDANTIC_V2
 from ...core.unchecked_base_model import UncheckedBaseModel
+from .client_id import ClientId
 from .domain_name import DomainName
 from .feedback_enabled import FeedbackEnabled
 from .inbound_enabled import InboundEnabled
@@ -14,6 +15,7 @@ from .tracking_enabled import TrackingEnabled
 
 class CreateDomainRequest(UncheckedBaseModel):
     domain: DomainName
+    client_id: typing.Optional[ClientId] = None
     allow_conflicting_provider: typing.Optional[bool] = pydantic.Field(default=None)
     """
     Allow registration when the domain already has Google Workspace MX records.

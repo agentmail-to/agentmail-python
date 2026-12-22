@@ -15,10 +15,7 @@ class ListPodsResponse(UncheckedBaseModel):
     count: Count
     limit: typing.Optional[Limit] = None
     next_page_token: typing.Optional[PageToken] = None
-    pods: typing.List[Pod] = pydantic.Field()
-    """
-    Ordered by `created_at` descending.
-    """
+    pods: typing.List[Pod]
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

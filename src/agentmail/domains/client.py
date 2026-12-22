@@ -8,6 +8,7 @@ from ..types.ascending import Ascending
 from ..types.limit import Limit
 from ..types.page_token import PageToken
 from .raw_client import AsyncRawDomainsClient, RawDomainsClient
+from .types.client_id import ClientId
 from .types.domain import Domain
 from .types.domain_id import DomainId
 from .types.domain_name import DomainName
@@ -88,6 +89,53 @@ class DomainsClient:
         )
         return _response.data
 
+    def search(
+        self,
+        *,
+        q: str,
+        limit: typing.Optional[Limit] = None,
+        page_token: typing.Optional[PageToken] = None,
+        include_organization: typing.Optional[IncludeOrganization] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListDomainsResponse:
+        """
+        Parameters
+        ----------
+        q : str
+
+        limit : typing.Optional[Limit]
+
+        page_token : typing.Optional[PageToken]
+
+        include_organization : typing.Optional[IncludeOrganization]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListDomainsResponse
+
+        Examples
+        --------
+        from agentmail import AgentMail
+
+        client = AgentMail(
+            api_key="YOUR_API_KEY",
+        )
+        client.domains.search(
+            q="q",
+        )
+        """
+        _response = self._raw_client.search(
+            q=q,
+            limit=limit,
+            page_token=page_token,
+            include_organization=include_organization,
+            request_options=request_options,
+        )
+        return _response.data
+
     def get(self, domain_id: DomainId, *, request_options: typing.Optional[RequestOptions] = None) -> Domain:
         """
         **CLI:**
@@ -158,6 +206,7 @@ class DomainsClient:
         self,
         *,
         domain: DomainName,
+        client_id: typing.Optional[ClientId] = OMIT,
         allow_conflicting_provider: typing.Optional[bool] = OMIT,
         feedback_enabled: typing.Optional[FeedbackEnabled] = OMIT,
         inbound_enabled: typing.Optional[InboundEnabled] = OMIT,
@@ -174,6 +223,8 @@ class DomainsClient:
         Parameters
         ----------
         domain : DomainName
+
+        client_id : typing.Optional[ClientId]
 
         allow_conflicting_provider : typing.Optional[bool]
             Allow registration when the domain already has Google Workspace MX records.
@@ -211,6 +262,7 @@ class DomainsClient:
         """
         _response = self._raw_client.create(
             domain=domain,
+            client_id=client_id,
             allow_conflicting_provider=allow_conflicting_provider,
             feedback_enabled=feedback_enabled,
             inbound_enabled=inbound_enabled,
@@ -445,6 +497,61 @@ class AsyncDomainsClient:
         )
         return _response.data
 
+    async def search(
+        self,
+        *,
+        q: str,
+        limit: typing.Optional[Limit] = None,
+        page_token: typing.Optional[PageToken] = None,
+        include_organization: typing.Optional[IncludeOrganization] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListDomainsResponse:
+        """
+        Parameters
+        ----------
+        q : str
+
+        limit : typing.Optional[Limit]
+
+        page_token : typing.Optional[PageToken]
+
+        include_organization : typing.Optional[IncludeOrganization]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListDomainsResponse
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmail import AsyncAgentMail
+
+        client = AsyncAgentMail(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.domains.search(
+                q="q",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.search(
+            q=q,
+            limit=limit,
+            page_token=page_token,
+            include_organization=include_organization,
+            request_options=request_options,
+        )
+        return _response.data
+
     async def get(self, domain_id: DomainId, *, request_options: typing.Optional[RequestOptions] = None) -> Domain:
         """
         **CLI:**
@@ -532,6 +639,7 @@ class AsyncDomainsClient:
         self,
         *,
         domain: DomainName,
+        client_id: typing.Optional[ClientId] = OMIT,
         allow_conflicting_provider: typing.Optional[bool] = OMIT,
         feedback_enabled: typing.Optional[FeedbackEnabled] = OMIT,
         inbound_enabled: typing.Optional[InboundEnabled] = OMIT,
@@ -548,6 +656,8 @@ class AsyncDomainsClient:
         Parameters
         ----------
         domain : DomainName
+
+        client_id : typing.Optional[ClientId]
 
         allow_conflicting_provider : typing.Optional[bool]
             Allow registration when the domain already has Google Workspace MX records.
@@ -593,6 +703,7 @@ class AsyncDomainsClient:
         """
         _response = await self._raw_client.create(
             domain=domain,
+            client_id=client_id,
             allow_conflicting_provider=allow_conflicting_provider,
             feedback_enabled=feedback_enabled,
             inbound_enabled=inbound_enabled,

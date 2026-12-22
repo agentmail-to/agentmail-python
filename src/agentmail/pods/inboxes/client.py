@@ -98,10 +98,9 @@ class InboxesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SearchInboxesResponse:
         """
-        Searches inboxes in the pod by address or display name, ranked by
-        relevance. Each word in the query matches the start of a word in the
-        address or display name, so `sup` matches `support@example.com` but
-        `port` does not. An exact address match always ranks first. `limit`
+        Searches inboxes in the pod by address, display name or client ID.
+        Address and display name match word prefixes. Client IDs match any
+        substring, ignoring case. Exact addresses rank first. `limit`
         cannot exceed 100. A page can be empty and still carry a
         `next_page_token`; keep paging until the token is absent.
 
@@ -110,7 +109,7 @@ class InboxesClient:
         pod_id : PodId
 
         q : str
-            Address or display name to search for. Matches word prefixes. Must be 2 to 256 characters.
+            Address, display name or client ID to search for. Must be 2 to 256 characters.
 
         limit : typing.Optional[Limit]
 
@@ -456,10 +455,9 @@ class AsyncInboxesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SearchInboxesResponse:
         """
-        Searches inboxes in the pod by address or display name, ranked by
-        relevance. Each word in the query matches the start of a word in the
-        address or display name, so `sup` matches `support@example.com` but
-        `port` does not. An exact address match always ranks first. `limit`
+        Searches inboxes in the pod by address, display name or client ID.
+        Address and display name match word prefixes. Client IDs match any
+        substring, ignoring case. Exact addresses rank first. `limit`
         cannot exceed 100. A page can be empty and still carry a
         `next_page_token`; keep paging until the token is absent.
 
@@ -468,7 +466,7 @@ class AsyncInboxesClient:
         pod_id : PodId
 
         q : str
-            Address or display name to search for. Matches word prefixes. Must be 2 to 256 characters.
+            Address, display name or client ID to search for. Must be 2 to 256 characters.
 
         limit : typing.Optional[Limit]
 

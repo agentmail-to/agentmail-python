@@ -108,6 +108,44 @@ class PodsClient:
         )
         return _response.data
 
+    def search(
+        self,
+        *,
+        q: str,
+        limit: typing.Optional[Limit] = None,
+        page_token: typing.Optional[PageToken] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListPodsResponse:
+        """
+        Parameters
+        ----------
+        q : str
+
+        limit : typing.Optional[Limit]
+
+        page_token : typing.Optional[PageToken]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListPodsResponse
+
+        Examples
+        --------
+        from agentmail import AgentMail
+
+        client = AgentMail(
+            api_key="YOUR_API_KEY",
+        )
+        client.pods.search(
+            q="q",
+        )
+        """
+        _response = self._raw_client.search(q=q, limit=limit, page_token=page_token, request_options=request_options)
+        return _response.data
+
     def get(self, pod_id: PodId, *, request_options: typing.Optional[RequestOptions] = None) -> Pod:
         """
         **CLI:**
@@ -401,6 +439,54 @@ class AsyncPodsClient:
         """
         _response = await self._raw_client.list(
             limit=limit, page_token=page_token, ascending=ascending, request_options=request_options
+        )
+        return _response.data
+
+    async def search(
+        self,
+        *,
+        q: str,
+        limit: typing.Optional[Limit] = None,
+        page_token: typing.Optional[PageToken] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListPodsResponse:
+        """
+        Parameters
+        ----------
+        q : str
+
+        limit : typing.Optional[Limit]
+
+        page_token : typing.Optional[PageToken]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListPodsResponse
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmail import AsyncAgentMail
+
+        client = AsyncAgentMail(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.pods.search(
+                q="q",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.search(
+            q=q, limit=limit, page_token=page_token, request_options=request_options
         )
         return _response.data
 

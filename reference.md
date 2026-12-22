@@ -102,10 +102,9 @@ client.inboxes.list()
 <dl>
 <dd>
 
-Searches inboxes in the organization by address or display name, ranked
-by relevance. Each word in the query matches the start of a word in the
-address or display name, so `sup` matches `support@example.com` but
-`port` does not. An exact address match always ranks first. `limit`
+Searches inboxes in the organization by address, display name or client ID.
+Address and display name match word prefixes. Client IDs match any
+substring, ignoring case. Exact addresses rank first. `limit`
 cannot exceed 100. A page can be empty and still carry a
 `next_page_token`; keep paging until the token is absent.
 </dd>
@@ -148,7 +147,7 @@ client.inboxes.search(
 <dl>
 <dd>
 
-**q:** `str` — Address or display name to search for. Matches word prefixes. Must be 2 to 256 characters.
+**q:** `str` — Address, display name or client ID to search for. Must be 2 to 256 characters.
     
 </dd>
 </dl>
@@ -658,6 +657,81 @@ client.pods.list()
 <dd>
 
 **ascending:** `typing.Optional[Ascending]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.pods.<a href="src/agentmail/pods/client.py">search</a>(...) -> ListPodsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.search(
+    q="q",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**q:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[Limit]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_token:** `typing.Optional[PageToken]` 
     
 </dd>
 </dl>
@@ -4305,6 +4379,89 @@ client.domains.list()
 <dd>
 
 **ascending:** `typing.Optional[Ascending]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include_organization:** `typing.Optional[IncludeOrganization]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.domains.<a href="src/agentmail/domains/client.py">search</a>(...) -> ListDomainsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.domains.search(
+    q="q",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**q:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[Limit]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_token:** `typing.Optional[PageToken]` 
     
 </dd>
 </dl>
@@ -17629,6 +17786,98 @@ client.pods.domains.list(
 </dl>
 </details>
 
+<details><summary><code>client.pods.domains.<a href="src/agentmail/pods/domains/client.py">search</a>(...) -> ListDomainsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.domains.search(
+    pod_id="pod_id",
+    q="q",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**q:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[Limit]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_token:** `typing.Optional[PageToken]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include_organization:** `typing.Optional[IncludeOrganization]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.pods.domains.<a href="src/agentmail/pods/domains/client.py">get</a>(...) -> Domain</code></summary>
 <dl>
 <dd>
@@ -18817,10 +19066,9 @@ client.pods.inboxes.list(
 <dl>
 <dd>
 
-Searches inboxes in the pod by address or display name, ranked by
-relevance. Each word in the query matches the start of a word in the
-address or display name, so `sup` matches `support@example.com` but
-`port` does not. An exact address match always ranks first. `limit`
+Searches inboxes in the pod by address, display name or client ID.
+Address and display name match word prefixes. Client IDs match any
+substring, ignoring case. Exact addresses rank first. `limit`
 cannot exceed 100. A page can be empty and still carry a
 `next_page_token`; keep paging until the token is absent.
 </dd>
@@ -18872,7 +19120,7 @@ client.pods.inboxes.search(
 <dl>
 <dd>
 
-**q:** `str` — Address or display name to search for. Matches word prefixes. Must be 2 to 256 characters.
+**q:** `str` — Address, display name or client ID to search for. Must be 2 to 256 characters.
     
 </dd>
 </dl>

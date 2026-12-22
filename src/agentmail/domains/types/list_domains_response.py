@@ -15,10 +15,7 @@ class ListDomainsResponse(UncheckedBaseModel):
     count: Count
     limit: typing.Optional[Limit] = None
     next_page_token: typing.Optional[PageToken] = None
-    domains: typing.List[DomainItem] = pydantic.Field()
-    """
-    Ordered by `created_at` descending.
-    """
+    domains: typing.List[DomainItem]
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

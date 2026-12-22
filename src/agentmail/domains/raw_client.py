@@ -20,6 +20,7 @@ from ..types.error_response import ErrorResponse
 from ..types.limit import Limit
 from ..types.page_token import PageToken
 from ..types.validation_error_response import ValidationErrorResponse
+from .types.client_id import ClientId
 from .types.domain import Domain
 from .types.domain_id import DomainId
 from .types.domain_name import DomainName
@@ -94,6 +95,75 @@ class RawDomainsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except pydantic_ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def search(
+        self,
+        *,
+        q: str,
+        limit: typing.Optional[Limit] = None,
+        page_token: typing.Optional[PageToken] = None,
+        include_organization: typing.Optional[IncludeOrganization] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[ListDomainsResponse]:
+        """
+        Parameters
+        ----------
+        q : str
+
+        limit : typing.Optional[Limit]
+
+        page_token : typing.Optional[PageToken]
+
+        include_organization : typing.Optional[IncludeOrganization]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[ListDomainsResponse]
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            "v0/domains/search",
+            base_url=self._client_wrapper.get_environment().http,
+            method="GET",
+            params={
+                "q": q,
+                "limit": limit,
+                "page_token": page_token,
+                "include_organization": include_organization,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    ListDomainsResponse,
+                    construct_type(
+                        type_=ListDomainsResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise errors_validation_error_ValidationError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ValidationErrorResponse,
+                        construct_type(
+                            type_=ValidationErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
@@ -226,6 +296,7 @@ class RawDomainsClient:
         self,
         *,
         domain: DomainName,
+        client_id: typing.Optional[ClientId] = OMIT,
         allow_conflicting_provider: typing.Optional[bool] = OMIT,
         feedback_enabled: typing.Optional[FeedbackEnabled] = OMIT,
         inbound_enabled: typing.Optional[InboundEnabled] = OMIT,
@@ -242,6 +313,8 @@ class RawDomainsClient:
         Parameters
         ----------
         domain : DomainName
+
+        client_id : typing.Optional[ClientId]
 
         allow_conflicting_provider : typing.Optional[bool]
             Allow registration when the domain already has Google Workspace MX records.
@@ -272,6 +345,7 @@ class RawDomainsClient:
             method="POST",
             json={
                 "domain": domain,
+                "client_id": client_id,
                 "allow_conflicting_provider": allow_conflicting_provider,
                 "feedback_enabled": feedback_enabled,
                 "inbound_enabled": inbound_enabled,
@@ -663,6 +737,75 @@ class AsyncRawDomainsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    async def search(
+        self,
+        *,
+        q: str,
+        limit: typing.Optional[Limit] = None,
+        page_token: typing.Optional[PageToken] = None,
+        include_organization: typing.Optional[IncludeOrganization] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[ListDomainsResponse]:
+        """
+        Parameters
+        ----------
+        q : str
+
+        limit : typing.Optional[Limit]
+
+        page_token : typing.Optional[PageToken]
+
+        include_organization : typing.Optional[IncludeOrganization]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[ListDomainsResponse]
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            "v0/domains/search",
+            base_url=self._client_wrapper.get_environment().http,
+            method="GET",
+            params={
+                "q": q,
+                "limit": limit,
+                "page_token": page_token,
+                "include_organization": include_organization,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    ListDomainsResponse,
+                    construct_type(
+                        type_=ListDomainsResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise errors_validation_error_ValidationError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ValidationErrorResponse,
+                        construct_type(
+                            type_=ValidationErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except pydantic_ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     async def get(
         self, domain_id: DomainId, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[Domain]:
@@ -787,6 +930,7 @@ class AsyncRawDomainsClient:
         self,
         *,
         domain: DomainName,
+        client_id: typing.Optional[ClientId] = OMIT,
         allow_conflicting_provider: typing.Optional[bool] = OMIT,
         feedback_enabled: typing.Optional[FeedbackEnabled] = OMIT,
         inbound_enabled: typing.Optional[InboundEnabled] = OMIT,
@@ -803,6 +947,8 @@ class AsyncRawDomainsClient:
         Parameters
         ----------
         domain : DomainName
+
+        client_id : typing.Optional[ClientId]
 
         allow_conflicting_provider : typing.Optional[bool]
             Allow registration when the domain already has Google Workspace MX records.
@@ -833,6 +979,7 @@ class AsyncRawDomainsClient:
             method="POST",
             json={
                 "domain": domain,
+                "client_id": client_id,
                 "allow_conflicting_provider": allow_conflicting_provider,
                 "feedback_enabled": feedback_enabled,
                 "inbound_enabled": inbound_enabled,

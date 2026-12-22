@@ -5,6 +5,7 @@ import typing
 import pydantic
 from ...core.pydantic_utilities import IS_PYDANTIC_V2
 from ...core.unchecked_base_model import UncheckedBaseModel
+from .api_key_client_id import ApiKeyClientId
 from .api_key_id import ApiKeyId
 from .api_key_permissions import ApiKeyPermissions
 from .created_at import CreatedAt
@@ -17,6 +18,7 @@ from .prefix import Prefix
 
 class CreateApiKeyResponse(UncheckedBaseModel):
     api_key_id: ApiKeyId
+    client_id: typing.Optional[ApiKeyClientId] = None
     api_key: str = pydantic.Field()
     """
     API key.

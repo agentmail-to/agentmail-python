@@ -27,7 +27,7 @@ class CredentialItem(UncheckedBaseModel):
     key: typing.Optional[CredentialKey] = None
     type: CredentialType
     name: typing.Optional[CredentialName] = None
-    origin: typing.Optional[CredentialOrigin] = None
+    origins: typing.List[CredentialOrigin]
     user: typing.Optional[CredentialUser] = None
     rp: typing.Optional[CredentialRp] = None
     totp: typing.Optional[TotpSettings] = None

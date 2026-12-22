@@ -15,6 +15,7 @@ from ...webhooks.types.list_webhooks_response import ListWebhooksResponse
 from ...webhooks.types.update_webhook_event_types import UpdateWebhookEventTypes
 from ...webhooks.types.url import Url
 from ...webhooks.types.webhook import Webhook
+from ...webhooks.types.webhook_description import WebhookDescription
 from ...webhooks.types.webhook_header_names_response import WebhookHeaderNamesResponse
 from ...webhooks.types.webhook_headers import WebhookHeaders
 from ...webhooks.types.webhook_id import WebhookId
@@ -171,6 +172,7 @@ class WebhooksClient:
         url: Url,
         event_types: CreateWebhookEventTypes,
         client_id: typing.Optional[ClientId] = OMIT,
+        description: typing.Optional[WebhookDescription] = OMIT,
         headers: typing.Optional[WebhookHeaders] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> Webhook:
@@ -191,6 +193,8 @@ class WebhooksClient:
         event_types : CreateWebhookEventTypes
 
         client_id : typing.Optional[ClientId]
+
+        description : typing.Optional[WebhookDescription]
 
         headers : typing.Optional[WebhookHeaders]
 
@@ -219,6 +223,7 @@ class WebhooksClient:
             url=url,
             event_types=event_types,
             client_id=client_id,
+            description=description,
             headers=headers,
             request_options=request_options,
         )
@@ -229,6 +234,8 @@ class WebhooksClient:
         inbox_id: InboxId,
         webhook_id: WebhookId,
         *,
+        url: typing.Optional[Url] = OMIT,
+        description: typing.Optional[WebhookDescription] = OMIT,
         event_types: typing.Optional[UpdateWebhookEventTypes] = OMIT,
         enabled: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
@@ -244,6 +251,12 @@ class WebhooksClient:
         inbox_id : InboxId
 
         webhook_id : WebhookId
+
+        url : typing.Optional[Url]
+            New URL to deliver events to. The webhook keeps its ID and signing secret.
+
+        description : typing.Optional[WebhookDescription]
+            New description of the webhook. Send `null` to remove it.
 
         event_types : typing.Optional[UpdateWebhookEventTypes]
 
@@ -276,7 +289,13 @@ class WebhooksClient:
         )
         """
         _response = self._raw_client.update(
-            inbox_id, webhook_id, event_types=event_types, enabled=enabled, request_options=request_options
+            inbox_id,
+            webhook_id,
+            url=url,
+            description=description,
+            event_types=event_types,
+            enabled=enabled,
+            request_options=request_options,
         )
         return _response.data
 
@@ -325,6 +344,60 @@ class WebhooksClient:
         """
         _response = self._raw_client.update_headers(
             inbox_id, webhook_id, headers=headers, remove_headers=remove_headers, request_options=request_options
+        )
+        return _response.data
+
+    def rotate_secret(
+        self,
+        inbox_id: InboxId,
+        webhook_id: WebhookId,
+        *,
+        idempotency_key: typing.Optional[str] = None,
+        grace_period_seconds: typing.Optional[int] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> Webhook:
+        """
+        Replace the inbox-scoped webhook's signing secret and return the webhook with the new one.
+        The previous secret also signs deliveries for `grace_period_seconds` (24 hours by default).
+
+        Parameters
+        ----------
+        inbox_id : InboxId
+
+        webhook_id : WebhookId
+
+        idempotency_key : typing.Optional[str]
+            A retry with the same key returns the first attempt's secret instead of rotating again.
+
+        grace_period_seconds : typing.Optional[int]
+            How long the previous secret also signs deliveries, in seconds, from `0` to `604800` (7 days).
+            Defaults to `86400` (24 hours).
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        Webhook
+
+        Examples
+        --------
+        from agentmail import AgentMail
+
+        client = AgentMail(
+            api_key="YOUR_API_KEY",
+        )
+        client.inboxes.webhooks.rotate_secret(
+            inbox_id="inbox_id",
+            webhook_id="webhook_id",
+        )
+        """
+        _response = self._raw_client.rotate_secret(
+            inbox_id,
+            webhook_id,
+            idempotency_key=idempotency_key,
+            grace_period_seconds=grace_period_seconds,
+            request_options=request_options,
         )
         return _response.data
 
@@ -542,6 +615,7 @@ class AsyncWebhooksClient:
         url: Url,
         event_types: CreateWebhookEventTypes,
         client_id: typing.Optional[ClientId] = OMIT,
+        description: typing.Optional[WebhookDescription] = OMIT,
         headers: typing.Optional[WebhookHeaders] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> Webhook:
@@ -562,6 +636,8 @@ class AsyncWebhooksClient:
         event_types : CreateWebhookEventTypes
 
         client_id : typing.Optional[ClientId]
+
+        description : typing.Optional[WebhookDescription]
 
         headers : typing.Optional[WebhookHeaders]
 
@@ -598,6 +674,7 @@ class AsyncWebhooksClient:
             url=url,
             event_types=event_types,
             client_id=client_id,
+            description=description,
             headers=headers,
             request_options=request_options,
         )
@@ -608,6 +685,8 @@ class AsyncWebhooksClient:
         inbox_id: InboxId,
         webhook_id: WebhookId,
         *,
+        url: typing.Optional[Url] = OMIT,
+        description: typing.Optional[WebhookDescription] = OMIT,
         event_types: typing.Optional[UpdateWebhookEventTypes] = OMIT,
         enabled: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
@@ -623,6 +702,12 @@ class AsyncWebhooksClient:
         inbox_id : InboxId
 
         webhook_id : WebhookId
+
+        url : typing.Optional[Url]
+            New URL to deliver events to. The webhook keeps its ID and signing secret.
+
+        description : typing.Optional[WebhookDescription]
+            New description of the webhook. Send `null` to remove it.
 
         event_types : typing.Optional[UpdateWebhookEventTypes]
 
@@ -663,7 +748,13 @@ class AsyncWebhooksClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.update(
-            inbox_id, webhook_id, event_types=event_types, enabled=enabled, request_options=request_options
+            inbox_id,
+            webhook_id,
+            url=url,
+            description=description,
+            event_types=event_types,
+            enabled=enabled,
+            request_options=request_options,
         )
         return _response.data
 
@@ -720,6 +811,68 @@ class AsyncWebhooksClient:
         """
         _response = await self._raw_client.update_headers(
             inbox_id, webhook_id, headers=headers, remove_headers=remove_headers, request_options=request_options
+        )
+        return _response.data
+
+    async def rotate_secret(
+        self,
+        inbox_id: InboxId,
+        webhook_id: WebhookId,
+        *,
+        idempotency_key: typing.Optional[str] = None,
+        grace_period_seconds: typing.Optional[int] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> Webhook:
+        """
+        Replace the inbox-scoped webhook's signing secret and return the webhook with the new one.
+        The previous secret also signs deliveries for `grace_period_seconds` (24 hours by default).
+
+        Parameters
+        ----------
+        inbox_id : InboxId
+
+        webhook_id : WebhookId
+
+        idempotency_key : typing.Optional[str]
+            A retry with the same key returns the first attempt's secret instead of rotating again.
+
+        grace_period_seconds : typing.Optional[int]
+            How long the previous secret also signs deliveries, in seconds, from `0` to `604800` (7 days).
+            Defaults to `86400` (24 hours).
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        Webhook
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmail import AsyncAgentMail
+
+        client = AsyncAgentMail(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.inboxes.webhooks.rotate_secret(
+                inbox_id="inbox_id",
+                webhook_id="webhook_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.rotate_secret(
+            inbox_id,
+            webhook_id,
+            idempotency_key=idempotency_key,
+            grace_period_seconds=grace_period_seconds,
+            request_options=request_options,
         )
         return _response.data
 

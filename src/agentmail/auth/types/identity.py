@@ -11,7 +11,7 @@ from .scope_type import ScopeType
 
 class Identity(UncheckedBaseModel):
     """
-    Identity and scope of the authenticated credential.
+    Identity, scope, and effective permissions of the authenticated credential.
     """
 
     scope_type: ScopeType
@@ -35,6 +35,11 @@ class Identity(UncheckedBaseModel):
     api_key_id: typing.Optional[str] = pydantic.Field(default=None)
     """
     ID of the API key used to authenticate. Absent for JWT and proxy credentials.
+    """
+
+    permissions: typing.List[str] = pydantic.Field()
+    """
+    Granted API permission names after scope and policy restrictions apply. An empty list means no API permissions are granted.
     """
 
     if IS_PYDANTIC_V2:

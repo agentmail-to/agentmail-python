@@ -11,11 +11,13 @@ from ...events.types.inbox_ids import InboxIds
 from ...events.types.pod_ids import PodIds
 from .client_id import ClientId
 from .url import Url
+from .webhook_description import WebhookDescription
 from .webhook_id import WebhookId
 
 
 class WebhookItem(UncheckedBaseModel):
     webhook_id: WebhookId
+    description: typing.Optional[WebhookDescription] = None
     url: Url
     event_types: typing.Optional[EventTypes] = None
     pod_ids: typing.Optional[PodIds] = None

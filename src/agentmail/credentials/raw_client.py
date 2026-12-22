@@ -27,6 +27,7 @@ from .types.credential_expires_at import CredentialExpiresAt
 from .types.credential_id import CredentialId
 from .types.credential_key import CredentialKey
 from .types.credential_name import CredentialName
+from .types.credential_origin import CredentialOrigin
 from .types.list_credentials_response import ListCredentialsResponse
 from .types.proxy_credential_response import ProxyCredentialResponse
 from .types.proxy_method import ProxyMethod
@@ -400,6 +401,9 @@ class RawCredentialsClient:
         self,
         credential_id: CredentialId,
         *,
+        origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
+        add_origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
+        remove_origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
         name: typing.Optional[CredentialName] = OMIT,
         user: typing.Optional[UpdateCredentialUser] = OMIT,
         rp: typing.Optional[UpdateCredentialRp] = OMIT,
@@ -411,6 +415,12 @@ class RawCredentialsClient:
         Parameters
         ----------
         credential_id : CredentialId
+
+        origins : typing.Optional[typing.Sequence[CredentialOrigin]]
+
+        add_origins : typing.Optional[typing.Sequence[CredentialOrigin]]
+
+        remove_origins : typing.Optional[typing.Sequence[CredentialOrigin]]
 
         name : typing.Optional[CredentialName]
 
@@ -434,6 +444,9 @@ class RawCredentialsClient:
             base_url=self._client_wrapper.get_environment().http,
             method="PATCH",
             json={
+                "origins": origins,
+                "add_origins": add_origins,
+                "remove_origins": remove_origins,
                 "name": name,
                 "user": convert_and_respect_annotation_metadata(
                     object_=user, annotation=UpdateCredentialUser, direction="write"
@@ -1423,6 +1436,9 @@ class AsyncRawCredentialsClient:
         self,
         credential_id: CredentialId,
         *,
+        origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
+        add_origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
+        remove_origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
         name: typing.Optional[CredentialName] = OMIT,
         user: typing.Optional[UpdateCredentialUser] = OMIT,
         rp: typing.Optional[UpdateCredentialRp] = OMIT,
@@ -1434,6 +1450,12 @@ class AsyncRawCredentialsClient:
         Parameters
         ----------
         credential_id : CredentialId
+
+        origins : typing.Optional[typing.Sequence[CredentialOrigin]]
+
+        add_origins : typing.Optional[typing.Sequence[CredentialOrigin]]
+
+        remove_origins : typing.Optional[typing.Sequence[CredentialOrigin]]
 
         name : typing.Optional[CredentialName]
 
@@ -1457,6 +1479,9 @@ class AsyncRawCredentialsClient:
             base_url=self._client_wrapper.get_environment().http,
             method="PATCH",
             json={
+                "origins": origins,
+                "add_origins": add_origins,
+                "remove_origins": remove_origins,
                 "name": name,
                 "user": convert_and_respect_annotation_metadata(
                     object_=user, annotation=UpdateCredentialUser, direction="write"

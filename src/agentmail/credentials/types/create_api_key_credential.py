@@ -15,7 +15,7 @@ from .credential_origin import CredentialOrigin
 class CreateApiKeyCredential(UncheckedBaseModel):
     name: typing.Optional[CredentialName] = None
     key: typing.Optional[CredentialKey] = None
-    origin: CredentialOrigin
+    origins: typing.List[CredentialOrigin]
     value: str
     auth: ApiKeyAuth
     expires_at: typing.Optional[CredentialExpiresAt] = None

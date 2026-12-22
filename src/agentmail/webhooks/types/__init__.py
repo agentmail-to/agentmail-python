@@ -12,6 +12,7 @@ if typing.TYPE_CHECKING:
     from .create_webhook_event_types import CreateWebhookEventTypes
     from .create_webhook_request import CreateWebhookRequest
     from .list_webhooks_response import ListWebhooksResponse
+    from .rotate_webhook_secret_options import RotateWebhookSecretOptions
     from .update_inbox_webhook_request import UpdateInboxWebhookRequest
     from .update_pod_webhook_request import UpdatePodWebhookRequest
     from .update_webhook_event_types import UpdateWebhookEventTypes
@@ -19,6 +20,7 @@ if typing.TYPE_CHECKING:
     from .update_webhook_request import UpdateWebhookRequest
     from .url import Url
     from .webhook import Webhook
+    from .webhook_description import WebhookDescription
     from .webhook_header_names_response import WebhookHeaderNamesResponse
     from .webhook_headers import WebhookHeaders
     from .webhook_id import WebhookId
@@ -30,6 +32,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CreateWebhookEventTypes": ".create_webhook_event_types",
     "CreateWebhookRequest": ".create_webhook_request",
     "ListWebhooksResponse": ".list_webhooks_response",
+    "RotateWebhookSecretOptions": ".rotate_webhook_secret_options",
     "UpdateInboxWebhookRequest": ".update_inbox_webhook_request",
     "UpdatePodWebhookRequest": ".update_pod_webhook_request",
     "UpdateWebhookEventTypes": ".update_webhook_event_types",
@@ -37,6 +40,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "UpdateWebhookRequest": ".update_webhook_request",
     "Url": ".url",
     "Webhook": ".webhook",
+    "WebhookDescription": ".webhook_description",
     "WebhookHeaderNamesResponse": ".webhook_header_names_response",
     "WebhookHeaders": ".webhook_headers",
     "WebhookId": ".webhook_id",
@@ -72,6 +76,7 @@ __all__ = [
     "CreateWebhookEventTypes",
     "CreateWebhookRequest",
     "ListWebhooksResponse",
+    "RotateWebhookSecretOptions",
     "UpdateInboxWebhookRequest",
     "UpdatePodWebhookRequest",
     "UpdateWebhookEventTypes",
@@ -79,6 +84,7 @@ __all__ = [
     "UpdateWebhookRequest",
     "Url",
     "Webhook",
+    "WebhookDescription",
     "WebhookHeaderNamesResponse",
     "WebhookHeaders",
     "WebhookId",

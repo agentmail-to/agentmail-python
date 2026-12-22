@@ -7,12 +7,16 @@ from ...core.pydantic_utilities import IS_PYDANTIC_V2
 from ...core.unchecked_base_model import UncheckedBaseModel
 from .credential_expires_at import CredentialExpiresAt
 from .credential_name import CredentialName
+from .credential_origin import CredentialOrigin
 from .update_credential_rp import UpdateCredentialRp
 from .update_credential_totp import UpdateCredentialTotp
 from .update_credential_user import UpdateCredentialUser
 
 
 class UpdateCredentialRequest(UncheckedBaseModel):
+    origins: typing.Optional[typing.List[CredentialOrigin]] = None
+    add_origins: typing.Optional[typing.List[CredentialOrigin]] = None
+    remove_origins: typing.Optional[typing.List[CredentialOrigin]] = None
     name: typing.Optional[CredentialName] = None
     user: typing.Optional[UpdateCredentialUser] = None
     rp: typing.Optional[UpdateCredentialRp] = None

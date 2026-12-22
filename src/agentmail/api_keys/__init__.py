@@ -9,6 +9,7 @@ if typing.TYPE_CHECKING:
     from .types import (
         AcceptDisclosure,
         ApiKey,
+        ApiKeyClientId,
         ApiKeyCreator,
         ApiKeyId,
         ApiKeyMutableFields,
@@ -41,6 +42,7 @@ if typing.TYPE_CHECKING:
 _dynamic_imports: typing.Dict[str, str] = {
     "AcceptDisclosure": ".types",
     "ApiKey": ".types",
+    "ApiKeyClientId": ".types",
     "ApiKeyCreator": ".types",
     "ApiKeyId": ".types",
     "ApiKeyMutableFields": ".types",
@@ -96,6 +98,7 @@ def __dir__():
 __all__ = [
     "AcceptDisclosure",
     "ApiKey",
+    "ApiKeyClientId",
     "ApiKeyCreator",
     "ApiKeyId",
     "ApiKeyMutableFields",

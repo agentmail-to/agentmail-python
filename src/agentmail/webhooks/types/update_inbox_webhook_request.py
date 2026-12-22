@@ -6,12 +6,24 @@ import pydantic
 from ...core.pydantic_utilities import IS_PYDANTIC_V2
 from ...core.unchecked_base_model import UncheckedBaseModel
 from .update_webhook_event_types import UpdateWebhookEventTypes
+from .url import Url
+from .webhook_description import WebhookDescription
 
 
 class UpdateInboxWebhookRequest(UncheckedBaseModel):
     """
-    Update an inbox-scoped webhook. It is fixed to its inbox, so only `event_types` and `enabled` can
-    change.
+    Update an inbox-scoped webhook. It is fixed to its inbox, so only `url`, `description`,
+    `event_types` and `enabled` can change.
+    """
+
+    url: typing.Optional[Url] = pydantic.Field(default=None)
+    """
+    New URL to deliver events to. The webhook keeps its ID and signing secret.
+    """
+
+    description: typing.Optional[WebhookDescription] = pydantic.Field(default=None)
+    """
+    New description of the webhook. Send `null` to remove it.
     """
 
     event_types: typing.Optional[UpdateWebhookEventTypes] = None

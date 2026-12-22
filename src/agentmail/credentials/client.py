@@ -14,6 +14,7 @@ from .types.credential_expires_at import CredentialExpiresAt
 from .types.credential_id import CredentialId
 from .types.credential_key import CredentialKey
 from .types.credential_name import CredentialName
+from .types.credential_origin import CredentialOrigin
 from .types.list_credentials_response import ListCredentialsResponse
 from .types.proxy_credential_response import ProxyCredentialResponse
 from .types.proxy_method import ProxyMethod
@@ -157,7 +158,7 @@ class CredentialsClient:
         )
         client.credentials.create(
             request=CreateCredentialRequest_Password(
-                origin="origin",
+                origins=["origins", "origins"],
                 user=PasswordUser(
                     name="name",
                 ),
@@ -226,6 +227,9 @@ class CredentialsClient:
         self,
         credential_id: CredentialId,
         *,
+        origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
+        add_origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
+        remove_origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
         name: typing.Optional[CredentialName] = OMIT,
         user: typing.Optional[UpdateCredentialUser] = OMIT,
         rp: typing.Optional[UpdateCredentialRp] = OMIT,
@@ -237,6 +241,12 @@ class CredentialsClient:
         Parameters
         ----------
         credential_id : CredentialId
+
+        origins : typing.Optional[typing.Sequence[CredentialOrigin]]
+
+        add_origins : typing.Optional[typing.Sequence[CredentialOrigin]]
+
+        remove_origins : typing.Optional[typing.Sequence[CredentialOrigin]]
 
         name : typing.Optional[CredentialName]
 
@@ -268,6 +278,9 @@ class CredentialsClient:
         """
         _response = self._raw_client.update(
             credential_id,
+            origins=origins,
+            add_origins=add_origins,
+            remove_origins=remove_origins,
             name=name,
             user=user,
             rp=rp,
@@ -651,7 +664,7 @@ class AsyncCredentialsClient:
         async def main() -> None:
             await client.credentials.create(
                 request=CreateCredentialRequest_Password(
-                    origin="origin",
+                    origins=["origins", "origins"],
                     user=PasswordUser(
                         name="name",
                     ),
@@ -731,6 +744,9 @@ class AsyncCredentialsClient:
         self,
         credential_id: CredentialId,
         *,
+        origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
+        add_origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
+        remove_origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
         name: typing.Optional[CredentialName] = OMIT,
         user: typing.Optional[UpdateCredentialUser] = OMIT,
         rp: typing.Optional[UpdateCredentialRp] = OMIT,
@@ -742,6 +758,12 @@ class AsyncCredentialsClient:
         Parameters
         ----------
         credential_id : CredentialId
+
+        origins : typing.Optional[typing.Sequence[CredentialOrigin]]
+
+        add_origins : typing.Optional[typing.Sequence[CredentialOrigin]]
+
+        remove_origins : typing.Optional[typing.Sequence[CredentialOrigin]]
 
         name : typing.Optional[CredentialName]
 
@@ -781,6 +803,9 @@ class AsyncCredentialsClient:
         """
         _response = await self._raw_client.update(
             credential_id,
+            origins=origins,
+            add_origins=add_origins,
+            remove_origins=remove_origins,
             name=name,
             user=user,
             rp=rp,

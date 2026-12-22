@@ -4,6 +4,7 @@ import typing
 
 import pydantic
 from ...core.pydantic_utilities import IS_PYDANTIC_V2
+from .api_key_client_id import ApiKeyClientId
 from .api_key_mutable_fields import ApiKeyMutableFields
 from .expires_at import ExpiresAt
 
@@ -17,6 +18,7 @@ class CreateBearerApiKeyRequest(ApiKeyMutableFields):
     returns `403`.
     """
 
+    client_id: typing.Optional[ApiKeyClientId] = None
     expires_at: typing.Optional[ExpiresAt] = None
 
     if IS_PYDANTIC_V2:

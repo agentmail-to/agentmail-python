@@ -122,7 +122,9 @@ class ApiKeysClient:
     ) -> CreateApiKeyResult:
         """
         Creates a bearer key, or registers a public key when the body carries
-        `public_key`. The route selects the scope. Bearer secrets are returned once.
+        `public_key`. The route selects the scope. Bearer secrets are returned once,
+        so a bearer create with a `client_id` already in use returns `409` instead
+        of the existing key.
 
         **CLI:**
         ```bash
@@ -352,7 +354,9 @@ class AsyncApiKeysClient:
     ) -> CreateApiKeyResult:
         """
         Creates a bearer key, or registers a public key when the body carries
-        `public_key`. The route selects the scope. Bearer secrets are returned once.
+        `public_key`. The route selects the scope. Bearer secrets are returned once,
+        so a bearer create with a `client_id` already in use returns `409` instead
+        of the existing key.
 
         **CLI:**
         ```bash

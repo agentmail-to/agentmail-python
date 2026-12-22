@@ -11,6 +11,7 @@ from ...credentials.types.credential_expires_at import CredentialExpiresAt
 from ...credentials.types.credential_id import CredentialId
 from ...credentials.types.credential_key import CredentialKey
 from ...credentials.types.credential_name import CredentialName
+from ...credentials.types.credential_origin import CredentialOrigin
 from ...credentials.types.list_credentials_response import ListCredentialsResponse
 from ...credentials.types.proxy_credential_response import ProxyCredentialResponse
 from ...credentials.types.proxy_method import ProxyMethod
@@ -142,7 +143,7 @@ class CredentialsClient:
         client.pods.credentials.create(
             pod_id="pod_id",
             request=CreateCredentialRequest_Password(
-                origin="origin",
+                origins=["origins", "origins"],
                 user=PasswordUser(
                     name="name",
                 ),
@@ -296,6 +297,9 @@ class CredentialsClient:
         pod_id: PodId,
         credential_id: CredentialId,
         *,
+        origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
+        add_origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
+        remove_origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
         name: typing.Optional[CredentialName] = OMIT,
         user: typing.Optional[UpdateCredentialUser] = OMIT,
         rp: typing.Optional[UpdateCredentialRp] = OMIT,
@@ -309,6 +313,12 @@ class CredentialsClient:
         pod_id : PodId
 
         credential_id : CredentialId
+
+        origins : typing.Optional[typing.Sequence[CredentialOrigin]]
+
+        add_origins : typing.Optional[typing.Sequence[CredentialOrigin]]
+
+        remove_origins : typing.Optional[typing.Sequence[CredentialOrigin]]
 
         name : typing.Optional[CredentialName]
 
@@ -342,6 +352,9 @@ class CredentialsClient:
         _response = self._raw_client.update(
             pod_id,
             credential_id,
+            origins=origins,
+            add_origins=add_origins,
+            remove_origins=remove_origins,
             name=name,
             user=user,
             rp=rp,
@@ -682,7 +695,7 @@ class AsyncCredentialsClient:
             await client.pods.credentials.create(
                 pod_id="pod_id",
                 request=CreateCredentialRequest_Password(
-                    origin="origin",
+                    origins=["origins", "origins"],
                     user=PasswordUser(
                         name="name",
                     ),
@@ -863,6 +876,9 @@ class AsyncCredentialsClient:
         pod_id: PodId,
         credential_id: CredentialId,
         *,
+        origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
+        add_origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
+        remove_origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
         name: typing.Optional[CredentialName] = OMIT,
         user: typing.Optional[UpdateCredentialUser] = OMIT,
         rp: typing.Optional[UpdateCredentialRp] = OMIT,
@@ -876,6 +892,12 @@ class AsyncCredentialsClient:
         pod_id : PodId
 
         credential_id : CredentialId
+
+        origins : typing.Optional[typing.Sequence[CredentialOrigin]]
+
+        add_origins : typing.Optional[typing.Sequence[CredentialOrigin]]
+
+        remove_origins : typing.Optional[typing.Sequence[CredentialOrigin]]
 
         name : typing.Optional[CredentialName]
 
@@ -917,6 +939,9 @@ class AsyncCredentialsClient:
         _response = await self._raw_client.update(
             pod_id,
             credential_id,
+            origins=origins,
+            add_origins=add_origins,
+            remove_origins=remove_origins,
             name=name,
             user=user,
             rp=rp,

@@ -8,12 +8,14 @@ from ...core.unchecked_base_model import UncheckedBaseModel
 from .credential_expires_at import CredentialExpiresAt
 from .credential_key import CredentialKey
 from .credential_name import CredentialName
+from .credential_origin import CredentialOrigin
 from .signing_algorithm import SigningAlgorithm
 
 
 class CreateSigningKeyCredential(UncheckedBaseModel):
     name: typing.Optional[CredentialName] = None
     key: typing.Optional[CredentialKey] = None
+    origins: typing.Optional[typing.List[CredentialOrigin]] = None
     algorithm: SigningAlgorithm
     private_key: typing.Optional[str] = None
     expires_at: typing.Optional[CredentialExpiresAt] = None

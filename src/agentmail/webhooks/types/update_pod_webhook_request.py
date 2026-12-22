@@ -11,7 +11,8 @@ from .update_inbox_webhook_request import UpdateInboxWebhookRequest
 class UpdatePodWebhookRequest(UpdateInboxWebhookRequest):
     """
     Update a pod-scoped webhook. You can adjust which inboxes within the pod it listens to, replace
-    its `event_types`, and set `enabled`, but not change the pod scope itself.
+    its `event_types`, change its `url` and `description`, and set `enabled`, but not change the pod
+    scope itself.
     """
 
     add_inbox_ids: typing.Optional[InboxIds] = pydantic.Field(default=None)

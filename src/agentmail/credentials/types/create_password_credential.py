@@ -15,7 +15,7 @@ from .password_user import PasswordUser
 class CreatePasswordCredential(UncheckedBaseModel):
     name: typing.Optional[CredentialName] = None
     key: typing.Optional[CredentialKey] = None
-    origin: CredentialOrigin
+    origins: typing.List[CredentialOrigin]
     user: PasswordUser
     password: typing.Optional[str] = None
     expires_at: typing.Optional[CredentialExpiresAt] = None

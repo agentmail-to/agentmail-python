@@ -8,6 +8,7 @@ from ...core.unchecked_base_model import UncheckedBaseModel
 from .client_id import ClientId
 from .create_webhook_event_types import CreateWebhookEventTypes
 from .url import Url
+from .webhook_description import WebhookDescription
 from .webhook_headers import WebhookHeaders
 
 
@@ -20,6 +21,7 @@ class CreateInboxWebhookRequest(UncheckedBaseModel):
     url: Url
     event_types: CreateWebhookEventTypes
     client_id: typing.Optional[ClientId] = None
+    description: typing.Optional[WebhookDescription] = None
     headers: typing.Optional[WebhookHeaders] = None
 
     if IS_PYDANTIC_V2:

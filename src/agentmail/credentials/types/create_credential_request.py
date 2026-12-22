@@ -23,7 +23,7 @@ class CreateCredentialRequest_Password(UncheckedBaseModel):
     type: typing.Literal["password"] = "password"
     name: typing.Optional[CredentialName] = None
     key: typing.Optional[CredentialKey] = None
-    origin: CredentialOrigin
+    origins: typing.List[CredentialOrigin]
     user: PasswordUser
     password: typing.Optional[str] = None
     expires_at: typing.Optional[CredentialExpiresAt] = None
@@ -42,7 +42,7 @@ class CreateCredentialRequest_Totp(UncheckedBaseModel):
     type: typing.Literal["totp"] = "totp"
     name: typing.Optional[CredentialName] = None
     key: typing.Optional[CredentialKey] = None
-    origin: CredentialOrigin
+    origins: typing.List[CredentialOrigin]
     seed: typing.Optional[str] = None
     otpauth_uri: typing.Optional[str] = None
     totp: typing.Optional[TotpSettings] = None
@@ -62,7 +62,7 @@ class CreateCredentialRequest_Secret(UncheckedBaseModel):
     type: typing.Literal["secret"] = "secret"
     name: typing.Optional[CredentialName] = None
     key: typing.Optional[CredentialKey] = None
-    origin: typing.Optional[CredentialOrigin] = None
+    origins: typing.Optional[typing.List[CredentialOrigin]] = None
     value: str
     expires_at: typing.Optional[CredentialExpiresAt] = None
 
@@ -80,6 +80,7 @@ class CreateCredentialRequest_SigningKey(UncheckedBaseModel):
     type: typing.Literal["signing_key"] = "signing_key"
     name: typing.Optional[CredentialName] = None
     key: typing.Optional[CredentialKey] = None
+    origins: typing.Optional[typing.List[CredentialOrigin]] = None
     algorithm: SigningAlgorithm
     private_key: typing.Optional[str] = None
     expires_at: typing.Optional[CredentialExpiresAt] = None
@@ -98,7 +99,7 @@ class CreateCredentialRequest_ApiKey(UncheckedBaseModel):
     type: typing.Literal["api_key"] = "api_key"
     name: typing.Optional[CredentialName] = None
     key: typing.Optional[CredentialKey] = None
-    origin: CredentialOrigin
+    origins: typing.List[CredentialOrigin]
     value: str
     auth: ApiKeyAuth
     expires_at: typing.Optional[CredentialExpiresAt] = None

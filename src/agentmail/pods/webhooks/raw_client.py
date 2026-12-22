@@ -10,6 +10,7 @@ from ...core.jsonable_encoder import jsonable_encoder
 from ...core.parse_error import ParsingError
 from ...core.request_options import RequestOptions
 from ...core.unchecked_base_model import construct_type
+from ...errors.conflict_error import ConflictError
 from ...errors.not_found_error import NotFoundError
 from ...errors.validation_error import ValidationError as errors_validation_error_ValidationError
 from ...events.types.inbox_ids import InboxIds
@@ -24,6 +25,7 @@ from ...webhooks.types.list_webhooks_response import ListWebhooksResponse
 from ...webhooks.types.update_webhook_event_types import UpdateWebhookEventTypes
 from ...webhooks.types.url import Url
 from ...webhooks.types.webhook import Webhook
+from ...webhooks.types.webhook_description import WebhookDescription
 from ...webhooks.types.webhook_header_names_response import WebhookHeaderNamesResponse
 from ...webhooks.types.webhook_headers import WebhookHeaders
 from ...webhooks.types.webhook_id import WebhookId
@@ -222,6 +224,7 @@ class RawWebhooksClient:
         event_types: CreateWebhookEventTypes,
         inbox_ids: typing.Optional[InboxIds] = OMIT,
         client_id: typing.Optional[ClientId] = OMIT,
+        description: typing.Optional[WebhookDescription] = OMIT,
         headers: typing.Optional[WebhookHeaders] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[Webhook]:
@@ -247,6 +250,8 @@ class RawWebhooksClient:
 
         client_id : typing.Optional[ClientId]
 
+        description : typing.Optional[WebhookDescription]
+
         headers : typing.Optional[WebhookHeaders]
 
         request_options : typing.Optional[RequestOptions]
@@ -265,6 +270,7 @@ class RawWebhooksClient:
                 "url": url,
                 "event_types": event_types,
                 "client_id": client_id,
+                "description": description,
                 "headers": headers,
             },
             request_options=request_options,
@@ -307,6 +313,8 @@ class RawWebhooksClient:
         *,
         add_inbox_ids: typing.Optional[InboxIds] = OMIT,
         remove_inbox_ids: typing.Optional[InboxIds] = OMIT,
+        url: typing.Optional[Url] = OMIT,
+        description: typing.Optional[WebhookDescription] = OMIT,
         event_types: typing.Optional[UpdateWebhookEventTypes] = OMIT,
         enabled: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
@@ -331,6 +339,12 @@ class RawWebhooksClient:
 
         remove_inbox_ids : typing.Optional[InboxIds]
             Inbox IDs to unsubscribe from the webhook.
+
+        url : typing.Optional[Url]
+            New URL to deliver events to. The webhook keeps its ID and signing secret.
+
+        description : typing.Optional[WebhookDescription]
+            New description of the webhook. Send `null` to remove it.
 
         event_types : typing.Optional[UpdateWebhookEventTypes]
 
@@ -357,6 +371,8 @@ class RawWebhooksClient:
             json={
                 "add_inbox_ids": add_inbox_ids,
                 "remove_inbox_ids": remove_inbox_ids,
+                "url": url,
+                "description": description,
                 "event_types": event_types,
                 "enabled": enabled,
             },
@@ -467,6 +483,104 @@ class RawWebhooksClient:
                         ValidationErrorResponse,
                         construct_type(
                             type_=ValidationErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except pydantic_ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def rotate_secret(
+        self,
+        pod_id: PodId,
+        webhook_id: WebhookId,
+        *,
+        idempotency_key: typing.Optional[str] = None,
+        grace_period_seconds: typing.Optional[int] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[Webhook]:
+        """
+        Replace the pod-scoped webhook's signing secret and return the webhook with the new one.
+        The previous secret also signs deliveries for `grace_period_seconds` (24 hours by default).
+
+        Parameters
+        ----------
+        pod_id : PodId
+
+        webhook_id : WebhookId
+
+        idempotency_key : typing.Optional[str]
+            A retry with the same key returns the first attempt's secret instead of rotating again.
+
+        grace_period_seconds : typing.Optional[int]
+            How long the previous secret also signs deliveries, in seconds, from `0` to `604800` (7 days).
+            Defaults to `86400` (24 hours).
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[Webhook]
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v0/pods/{jsonable_encoder(pod_id)}/webhooks/{jsonable_encoder(webhook_id)}/rotate-secret",
+            base_url=self._client_wrapper.get_environment().http,
+            method="POST",
+            json={
+                "grace_period_seconds": grace_period_seconds,
+            },
+            headers={
+                "Idempotency-Key": str(idempotency_key) if idempotency_key is not None else None,
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    Webhook,
+                    construct_type(
+                        type_=Webhook,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise errors_validation_error_ValidationError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ValidationErrorResponse,
+                        construct_type(
+                            type_=ValidationErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        construct_type(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        construct_type(
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -720,6 +834,7 @@ class AsyncRawWebhooksClient:
         event_types: CreateWebhookEventTypes,
         inbox_ids: typing.Optional[InboxIds] = OMIT,
         client_id: typing.Optional[ClientId] = OMIT,
+        description: typing.Optional[WebhookDescription] = OMIT,
         headers: typing.Optional[WebhookHeaders] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[Webhook]:
@@ -745,6 +860,8 @@ class AsyncRawWebhooksClient:
 
         client_id : typing.Optional[ClientId]
 
+        description : typing.Optional[WebhookDescription]
+
         headers : typing.Optional[WebhookHeaders]
 
         request_options : typing.Optional[RequestOptions]
@@ -763,6 +880,7 @@ class AsyncRawWebhooksClient:
                 "url": url,
                 "event_types": event_types,
                 "client_id": client_id,
+                "description": description,
                 "headers": headers,
             },
             request_options=request_options,
@@ -805,6 +923,8 @@ class AsyncRawWebhooksClient:
         *,
         add_inbox_ids: typing.Optional[InboxIds] = OMIT,
         remove_inbox_ids: typing.Optional[InboxIds] = OMIT,
+        url: typing.Optional[Url] = OMIT,
+        description: typing.Optional[WebhookDescription] = OMIT,
         event_types: typing.Optional[UpdateWebhookEventTypes] = OMIT,
         enabled: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
@@ -829,6 +949,12 @@ class AsyncRawWebhooksClient:
 
         remove_inbox_ids : typing.Optional[InboxIds]
             Inbox IDs to unsubscribe from the webhook.
+
+        url : typing.Optional[Url]
+            New URL to deliver events to. The webhook keeps its ID and signing secret.
+
+        description : typing.Optional[WebhookDescription]
+            New description of the webhook. Send `null` to remove it.
 
         event_types : typing.Optional[UpdateWebhookEventTypes]
 
@@ -855,6 +981,8 @@ class AsyncRawWebhooksClient:
             json={
                 "add_inbox_ids": add_inbox_ids,
                 "remove_inbox_ids": remove_inbox_ids,
+                "url": url,
+                "description": description,
                 "event_types": event_types,
                 "enabled": enabled,
             },
@@ -965,6 +1093,104 @@ class AsyncRawWebhooksClient:
                         ValidationErrorResponse,
                         construct_type(
                             type_=ValidationErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except pydantic_ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def rotate_secret(
+        self,
+        pod_id: PodId,
+        webhook_id: WebhookId,
+        *,
+        idempotency_key: typing.Optional[str] = None,
+        grace_period_seconds: typing.Optional[int] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[Webhook]:
+        """
+        Replace the pod-scoped webhook's signing secret and return the webhook with the new one.
+        The previous secret also signs deliveries for `grace_period_seconds` (24 hours by default).
+
+        Parameters
+        ----------
+        pod_id : PodId
+
+        webhook_id : WebhookId
+
+        idempotency_key : typing.Optional[str]
+            A retry with the same key returns the first attempt's secret instead of rotating again.
+
+        grace_period_seconds : typing.Optional[int]
+            How long the previous secret also signs deliveries, in seconds, from `0` to `604800` (7 days).
+            Defaults to `86400` (24 hours).
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[Webhook]
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v0/pods/{jsonable_encoder(pod_id)}/webhooks/{jsonable_encoder(webhook_id)}/rotate-secret",
+            base_url=self._client_wrapper.get_environment().http,
+            method="POST",
+            json={
+                "grace_period_seconds": grace_period_seconds,
+            },
+            headers={
+                "Idempotency-Key": str(idempotency_key) if idempotency_key is not None else None,
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    Webhook,
+                    construct_type(
+                        type_=Webhook,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise errors_validation_error_ValidationError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ValidationErrorResponse,
+                        construct_type(
+                            type_=ValidationErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        construct_type(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        construct_type(
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),

@@ -1393,6 +1393,99 @@ client.webhooks.update_headers(
 </dl>
 </details>
 
+<details><summary><code>client.webhooks.<a href="src/agentmail/webhooks/client.py">rotate_secret</a>(...) -> Webhook</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replace the webhook's signing secret and return the webhook with the new one. The previous secret
+also signs deliveries for `grace_period_seconds` (24 hours by default).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.webhooks.rotate_secret(
+    webhook_id="webhook_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**webhook_id:** `WebhookId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**idempotency_key:** `typing.Optional[str]` — A retry with the same key returns the first attempt's secret instead of rotating again.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**grace_period_seconds:** `typing.Optional[int]` 
+
+How long the previous secret also signs deliveries, in seconds, from `0` to `604800` (7 days).
+Defaults to `86400` (24 hours).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.webhooks.<a href="src/agentmail/webhooks/client.py">delete</a>(...)</code></summary>
 <dl>
 <dd>
@@ -2179,7 +2272,9 @@ client.api_keys.get(
 <dd>
 
 Creates a bearer key, or registers a public key when the body carries
-`public_key`. The route selects the scope. Bearer secrets are returned once.
+`public_key`. The route selects the scope. Bearer secrets are returned once,
+so a bearer create with a `client_id` already in use returns `409` instead
+of the existing key.
 
 **CLI:**
 ```bash
@@ -2962,7 +3057,7 @@ Return events stored at or after this time, in UTC. Without `after` or a
 <dl>
 <dd>
 
-Returns the identity and scope of the authenticated credential. Useful when a client holds a pod-scoped or inbox-scoped API key and needs to discover the parent organization, pod, or inbox without prior knowledge.
+Returns the identity, scope, and effective permissions of the authenticated credential. Use it to discover which organization, pod, or inbox the credential belongs to and what it can do.
 
 **CLI:**
 ```bash
@@ -3474,7 +3569,10 @@ client = AgentMail(
 client.credentials.create(
     request={
         "type": "password",
-        "origin": "origin",
+        "origins": [
+            "origins",
+            "origins"
+        ],
         "user": PasswordUser(
             name="name",
         )
@@ -7656,7 +7754,10 @@ client.inboxes.credentials.create(
     inbox_id="inbox_id",
     request={
         "type": "password",
-        "origin": "origin",
+        "origins": [
+            "origins",
+            "origins"
+        ],
         "user": PasswordUser(
             name="name",
         )
@@ -13720,6 +13821,108 @@ client.inboxes.webhooks.update_headers(
 </dl>
 </details>
 
+<details><summary><code>client.inboxes.webhooks.<a href="src/agentmail/inboxes/webhooks/client.py">rotate_secret</a>(...) -> Webhook</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replace the inbox-scoped webhook's signing secret and return the webhook with the new one.
+The previous secret also signs deliveries for `grace_period_seconds` (24 hours by default).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.webhooks.rotate_secret(
+    inbox_id="inbox_id",
+    webhook_id="webhook_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**webhook_id:** `WebhookId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**idempotency_key:** `typing.Optional[str]` — A retry with the same key returns the first attempt's secret instead of rotating again.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**grace_period_seconds:** `typing.Optional[int]` 
+
+How long the previous secret also signs deliveries, in seconds, from `0` to `604800` (7 days).
+Defaults to `86400` (24 hours).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.inboxes.webhooks.<a href="src/agentmail/inboxes/webhooks/client.py">delete</a>(...)</code></summary>
 <dl>
 <dd>
@@ -16337,7 +16540,10 @@ client.pods.credentials.create(
     pod_id="pod_id",
     request={
         "type": "password",
-        "origin": "origin",
+        "origins": [
+            "origins",
+            "origins"
+        ],
         "user": PasswordUser(
             name="name",
         )
@@ -21090,6 +21296,108 @@ client.pods.webhooks.update_headers(
 <dd>
 
 **request:** `UpdateWebhookHeadersRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.pods.webhooks.<a href="src/agentmail/pods/webhooks/client.py">rotate_secret</a>(...) -> Webhook</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replace the pod-scoped webhook's signing secret and return the webhook with the new one.
+The previous secret also signs deliveries for `grace_period_seconds` (24 hours by default).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.webhooks.rotate_secret(
+    pod_id="pod_id",
+    webhook_id="webhook_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**webhook_id:** `WebhookId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**idempotency_key:** `typing.Optional[str]` — A retry with the same key returns the first attempt's secret instead of rotating again.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**grace_period_seconds:** `typing.Optional[int]` 
+
+How long the previous secret also signs deliveries, in seconds, from `0` to `604800` (7 days).
+Defaults to `86400` (24 hours).
     
 </dd>
 </dl>

@@ -15,7 +15,7 @@ from .totp_user import TotpUser
 class CreateTotpCredential(UncheckedBaseModel):
     name: typing.Optional[CredentialName] = None
     key: typing.Optional[CredentialKey] = None
-    origin: CredentialOrigin
+    origins: typing.List[CredentialOrigin]
     seed: typing.Optional[str] = None
     otpauth_uri: typing.Optional[str] = None
     totp: typing.Optional[TotpSettings] = None

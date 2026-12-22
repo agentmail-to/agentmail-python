@@ -105,6 +105,7 @@ if typing.TYPE_CHECKING:
     from .api_keys import (
         AcceptDisclosure,
         ApiKey,
+        ApiKeyClientId,
         ApiKeyCreator,
         ApiKeyId,
         ApiKeyMutableFields,
@@ -593,6 +594,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ApiKeyAuth": ".credentials",
     "ApiKeyAuth_Header": ".credentials",
     "ApiKeyAuth_Query": ".credentials",
+    "ApiKeyClientId": ".api_keys",
     "ApiKeyCreator": ".api_keys",
     "ApiKeyHeaderAuth": ".credentials",
     "ApiKeyId": ".api_keys",
@@ -1132,6 +1134,7 @@ __all__ = [
     "ApiKeyAuth",
     "ApiKeyAuth_Header",
     "ApiKeyAuth_Query",
+    "ApiKeyClientId",
     "ApiKeyCreator",
     "ApiKeyHeaderAuth",
     "ApiKeyId",

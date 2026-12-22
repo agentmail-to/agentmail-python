@@ -14,7 +14,7 @@ from .credential_origin import CredentialOrigin
 class CreateSecretCredential(UncheckedBaseModel):
     name: typing.Optional[CredentialName] = None
     key: typing.Optional[CredentialKey] = None
-    origin: typing.Optional[CredentialOrigin] = None
+    origins: typing.Optional[typing.List[CredentialOrigin]] = None
     value: str
     expires_at: typing.Optional[CredentialExpiresAt] = None
 

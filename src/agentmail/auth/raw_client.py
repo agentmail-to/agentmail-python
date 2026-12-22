@@ -19,7 +19,7 @@ class RawAuthClient:
 
     def me(self, *, request_options: typing.Optional[RequestOptions] = None) -> HttpResponse[Identity]:
         """
-        Returns the identity and scope of the authenticated credential. Useful when a client holds a pod-scoped or inbox-scoped API key and needs to discover the parent organization, pod, or inbox without prior knowledge.
+        Returns the identity, scope, and effective permissions of the authenticated credential. Use it to discover which organization, pod, or inbox the credential belongs to and what it can do.
 
         **CLI:**
         ```bash
@@ -67,7 +67,7 @@ class AsyncRawAuthClient:
 
     async def me(self, *, request_options: typing.Optional[RequestOptions] = None) -> AsyncHttpResponse[Identity]:
         """
-        Returns the identity and scope of the authenticated credential. Useful when a client holds a pod-scoped or inbox-scoped API key and needs to discover the parent organization, pod, or inbox without prior knowledge.
+        Returns the identity, scope, and effective permissions of the authenticated credential. Use it to discover which organization, pod, or inbox the credential belongs to and what it can do.
 
         **CLI:**
         ```bash

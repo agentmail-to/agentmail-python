@@ -592,13 +592,13 @@ files = [
 
 [[package]]
 name = "types-python-dateutil"
-version = "2.9.0.20261218"
+version = "2.9.0.20261223"
 description = "Typing stubs for python-dateutil"
 optional = false
 python-versions = ">=3.10"
 files = [
-    {file = "types_python_dateutil-2.9.0.20261218-py3-none-any.whl", hash = "sha256:0f2e3c95d47b7dec3071c0426ab80db2a4f9ddda1e4ce84169a01782bff497ec"},
-    {file = "types_python_dateutil-2.9.0.20261218.tar.gz", hash = "sha256:3fb5733ef1a632cbd01c478d7e73c545acc5e4734a877525c7c7f6178e28c6e9"},
+    {file = "types_python_dateutil-2.9.0.20261223-py3-none-any.whl", hash = "sha256:69d4c9846c9deed050d3f561c618d91fd9c1431854870985ba60d48a677bf468"},
+    {file = "types_python_dateutil-2.9.0.20261223.tar.gz", hash = "sha256:3342316c003a8380f8eef165ac0b73433b527e25d75ff4762e56d1f31c33accf"},
 ]
 
 [[package]]

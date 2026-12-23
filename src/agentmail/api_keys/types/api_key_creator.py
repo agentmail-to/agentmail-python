@@ -10,10 +10,13 @@ from .api_key_id import ApiKeyId
 
 class ApiKeyCreator(UncheckedBaseModel):
     """
-    The bearer API key that created the credential. Provenance only; the credential outlives it.
+    Identifies the creator of a signing key. A key created by an API key has
+    `api_key_id`. A signing key created by a browser session without a parent API key has `browser_id`
+    instead. Exactly one field is present.
     """
 
-    api_key_id: ApiKeyId
+    api_key_id: typing.Optional[ApiKeyId] = None
+    browser_id: typing.Optional[str] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

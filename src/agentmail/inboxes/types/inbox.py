@@ -21,6 +21,12 @@ class Inbox(UncheckedBaseModel):
     pod_id: PodId
     inbox_id: InboxId
     email: Email
+    aliases: typing.List[str] = pydantic.Field()
+    """
+    The inbox's other addresses. Mail to any of them arrives in the inbox. Empty when there are
+    none.
+    """
+
     display_name: typing.Optional[DisplayName] = None
     client_id: typing.Optional[ClientId] = None
     status: typing.Optional[InboxStatus] = pydantic.Field(default=None)

@@ -353,6 +353,10 @@ agentmail inboxes update --inbox-id <inbox_id> --display-name "Updated Name"
 To deactivate an inbox, set `status` to `deactivated`; set it back to
 `active` to reactivate it. To deactivate it later, set `deactivate_at`.
 See [Deactivating an inbox](/inboxes#deactivating-an-inbox).
+
+To change the inbox's address, set `email`. An address that is already in use returns `403`
+with code `resource_taken` or `already_exists`. See
+[Changing the main address](/inboxes#changing-the-main-address).
 </dd>
 </dl>
 </dd>
@@ -401,7 +405,7 @@ client.inboxes.update(
 <dl>
 <dd>
 
-**request:** `UpdateInboxRequest` — Expects an object; provide at least one of `display_name`, `status`, `deactivate_at`, `signature`, or `metadata`.
+**request:** `UpdateInboxRequest` — Expects an object; provide at least one of `email`, `display_name`, `status`, `deactivate_at`, `signature`, or `metadata`.
     
 </dd>
 </dl>
@@ -5852,6 +5856,188 @@ client.inboxes.accounts.get(
 <dd>
 
 **account_id:** `AccountId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Inboxes Aliases
+<details><summary><code>client.inboxes.aliases.<a href="src/agentmail/inboxes/aliases/client.py">create</a>(...) -> Inbox</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Adds an address the inbox receives mail at, and returns the inbox. The inbox keeps sending from
+its main address, `email`. An inbox can have at most 5 aliases, and adding one on `agentmail.to`
+needs a paid plan. Adding an address the inbox already has changes nothing. Needs an
+organization- or pod-scoped API key with `inbox_update`. See
+[Addresses and aliases](/inboxes#addresses-and-aliases).
+
+**CLI:**
+```bash
+agentmail inboxes aliases create --inbox-id <inbox_id> --address sales@example.com
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.aliases.create(
+    inbox_id="inbox_id",
+    address="address",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `CreateAliasRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.inboxes.aliases.<a href="src/agentmail/inboxes/aliases/client.py">delete</a>(...) -> Inbox</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Removes an alias, and returns the inbox. Mail sent to the address no longer arrives. The main
+address and the address the inbox was created with cannot be removed. Removing an address the
+inbox does not have changes nothing. Needs an organization- or pod-scoped API key with
+`inbox_update`.
+
+**CLI:**
+```bash
+agentmail inboxes aliases delete --inbox-id <inbox_id> --address sales@example.com
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.aliases.delete(
+    inbox_id="inbox_id",
+    address="address",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**address:** `str` — The alias to remove.
     
 </dd>
 </dl>

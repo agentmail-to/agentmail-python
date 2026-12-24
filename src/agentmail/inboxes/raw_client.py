@@ -27,6 +27,7 @@ from .types.authorize_inbox_response import AuthorizeInboxResponse
 from .types.create_inbox_request import CreateInboxRequest
 from .types.deactivate_at import DeactivateAt
 from .types.display_name import DisplayName
+from .types.email import Email
 from .types.inbox import Inbox
 from .types.inbox_id import InboxId
 from .types.inbox_signature import InboxSignature
@@ -307,6 +308,7 @@ class RawInboxesClient:
         self,
         inbox_id: InboxId,
         *,
+        email: typing.Optional[Email] = OMIT,
         display_name: typing.Optional[DisplayName] = OMIT,
         status: typing.Optional[InboxStatus] = OMIT,
         deactivate_at: typing.Optional[DeactivateAt] = OMIT,
@@ -324,9 +326,19 @@ class RawInboxesClient:
         `active` to reactivate it. To deactivate it later, set `deactivate_at`.
         See [Deactivating an inbox](/inboxes#deactivating-an-inbox).
 
+        To change the inbox's address, set `email`. An address that is already in use returns `403`
+        with code `resource_taken` or `already_exists`. See
+        [Changing the main address](/inboxes#changing-the-main-address).
+
         Parameters
         ----------
         inbox_id : InboxId
+
+        email : typing.Optional[Email]
+            New main address, on `agentmail.to` or on a verified domain of yours. The old one stays as an
+            alias, and `inbox_id` does not change. To switch between addresses the inbox already has, send
+            one of its aliases. Only an organization- or pod-scoped API key can change it; an inbox-scoped
+            key gets `403`.
 
         display_name : typing.Optional[DisplayName]
 
@@ -348,8 +360,8 @@ class RawInboxesClient:
             are added or overwritten; keys you omit are left unchanged. To remove a
             single key, send it with a null value. To clear all metadata, send
             `metadata` as null. Sending an empty object is rejected; use null to
-            clear. Each update must include at least one of `display_name`,
-            `status`, `deactivate_at`, `signature`, or `metadata`.
+            clear. Each update must include at least one of `email`,
+            `display_name`, `status`, `deactivate_at`, `signature`, or `metadata`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -363,6 +375,7 @@ class RawInboxesClient:
             base_url=self._client_wrapper.get_environment().http,
             method="PATCH",
             json={
+                "email": email,
                 "display_name": display_name,
                 "status": status,
                 "deactivate_at": deactivate_at,
@@ -853,6 +866,7 @@ class AsyncRawInboxesClient:
         self,
         inbox_id: InboxId,
         *,
+        email: typing.Optional[Email] = OMIT,
         display_name: typing.Optional[DisplayName] = OMIT,
         status: typing.Optional[InboxStatus] = OMIT,
         deactivate_at: typing.Optional[DeactivateAt] = OMIT,
@@ -870,9 +884,19 @@ class AsyncRawInboxesClient:
         `active` to reactivate it. To deactivate it later, set `deactivate_at`.
         See [Deactivating an inbox](/inboxes#deactivating-an-inbox).
 
+        To change the inbox's address, set `email`. An address that is already in use returns `403`
+        with code `resource_taken` or `already_exists`. See
+        [Changing the main address](/inboxes#changing-the-main-address).
+
         Parameters
         ----------
         inbox_id : InboxId
+
+        email : typing.Optional[Email]
+            New main address, on `agentmail.to` or on a verified domain of yours. The old one stays as an
+            alias, and `inbox_id` does not change. To switch between addresses the inbox already has, send
+            one of its aliases. Only an organization- or pod-scoped API key can change it; an inbox-scoped
+            key gets `403`.
 
         display_name : typing.Optional[DisplayName]
 
@@ -894,8 +918,8 @@ class AsyncRawInboxesClient:
             are added or overwritten; keys you omit are left unchanged. To remove a
             single key, send it with a null value. To clear all metadata, send
             `metadata` as null. Sending an empty object is rejected; use null to
-            clear. Each update must include at least one of `display_name`,
-            `status`, `deactivate_at`, `signature`, or `metadata`.
+            clear. Each update must include at least one of `email`,
+            `display_name`, `status`, `deactivate_at`, `signature`, or `metadata`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -909,6 +933,7 @@ class AsyncRawInboxesClient:
             base_url=self._client_wrapper.get_environment().http,
             method="PATCH",
             json={
+                "email": email,
                 "display_name": display_name,
                 "status": status,
                 "deactivate_at": deactivate_at,

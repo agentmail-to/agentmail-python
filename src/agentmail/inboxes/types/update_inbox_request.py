@@ -7,12 +7,21 @@ from ...core.pydantic_utilities import IS_PYDANTIC_V2
 from ...core.unchecked_base_model import UncheckedBaseModel
 from .deactivate_at import DeactivateAt
 from .display_name import DisplayName
+from .email import Email
 from .inbox_signature import InboxSignature
 from .inbox_status import InboxStatus
 from .update_metadata import UpdateMetadata
 
 
 class UpdateInboxRequest(UncheckedBaseModel):
+    email: typing.Optional[Email] = pydantic.Field(default=None)
+    """
+    New main address, on `agentmail.to` or on a verified domain of yours. The old one stays as an
+    alias, and `inbox_id` does not change. To switch between addresses the inbox already has, send
+    one of its aliases. Only an organization- or pod-scoped API key can change it; an inbox-scoped
+    key gets `403`.
+    """
+
     display_name: typing.Optional[DisplayName] = None
     status: typing.Optional[InboxStatus] = pydantic.Field(default=None)
     """
@@ -39,8 +48,8 @@ class UpdateInboxRequest(UncheckedBaseModel):
     are added or overwritten; keys you omit are left unchanged. To remove a
     single key, send it with a null value. To clear all metadata, send
     `metadata` as null. Sending an empty object is rejected; use null to
-    clear. Each update must include at least one of `display_name`,
-    `status`, `deactivate_at`, `signature`, or `metadata`.
+    clear. Each update must include at least one of `email`,
+    `display_name`, `status`, `deactivate_at`, `signature`, or `metadata`.
     """
 
     if IS_PYDANTIC_V2:

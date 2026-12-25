@@ -12,6 +12,7 @@ from .environment import AgentMailEnvironment
 
 if typing.TYPE_CHECKING:
     from .accounts.client import AccountsClient, AsyncAccountsClient
+    from .addresses.client import AddressesClient, AsyncAddressesClient
     from .agent.client import AgentClient, AsyncAgentClient
     from .api_keys.client import ApiKeysClient, AsyncApiKeysClient
     from .apps.client import AppsClient, AsyncAppsClient
@@ -103,6 +104,7 @@ class AgentMail:
         self._pods: typing.Optional[PodsClient] = None
         self._webhooks: typing.Optional[WebhooksClient] = None
         self._accounts: typing.Optional[AccountsClient] = None
+        self._addresses: typing.Optional[AddressesClient] = None
         self._agent: typing.Optional[AgentClient] = None
         self._api_keys: typing.Optional[ApiKeysClient] = None
         self._apps: typing.Optional[AppsClient] = None
@@ -151,6 +153,14 @@ class AgentMail:
 
             self._accounts = AccountsClient(client_wrapper=self._client_wrapper)
         return self._accounts
+
+    @property
+    def addresses(self):
+        if self._addresses is None:
+            from .addresses.client import AddressesClient  # noqa: E402
+
+            self._addresses = AddressesClient(client_wrapper=self._client_wrapper)
+        return self._addresses
 
     @property
     def agent(self):
@@ -351,6 +361,7 @@ class AsyncAgentMail:
         self._pods: typing.Optional[AsyncPodsClient] = None
         self._webhooks: typing.Optional[AsyncWebhooksClient] = None
         self._accounts: typing.Optional[AsyncAccountsClient] = None
+        self._addresses: typing.Optional[AsyncAddressesClient] = None
         self._agent: typing.Optional[AsyncAgentClient] = None
         self._api_keys: typing.Optional[AsyncApiKeysClient] = None
         self._apps: typing.Optional[AsyncAppsClient] = None
@@ -399,6 +410,14 @@ class AsyncAgentMail:
 
             self._accounts = AsyncAccountsClient(client_wrapper=self._client_wrapper)
         return self._accounts
+
+    @property
+    def addresses(self):
+        if self._addresses is None:
+            from .addresses.client import AsyncAddressesClient  # noqa: E402
+
+            self._addresses = AsyncAddressesClient(client_wrapper=self._client_wrapper)
+        return self._addresses
 
     @property
     def agent(self):

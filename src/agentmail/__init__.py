@@ -31,6 +31,7 @@ if typing.TYPE_CHECKING:
     from .errors import ConflictError, IsTakenError, NotFoundError, UnprocessableError, ValidationError
     from . import (
         accounts,
+        addresses,
         agent,
         agent_armor,
         api_keys,
@@ -66,6 +67,7 @@ if typing.TYPE_CHECKING:
         UpdateAccountRequest,
         UpdateAccountStatus,
     )
+    from .addresses import AddressAvailability, AddressForbiddenError
     from .agent import (
         AgentAttachHumanRequest,
         AgentAttachHumanResponse,
@@ -557,6 +559,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "Account": ".accounts",
     "AccountId": ".accounts",
     "AccountStatus": ".accounts",
+    "AddressAvailability": ".addresses",
+    "AddressForbiddenError": ".addresses",
     "Addresses": ".messages",
     "After": ".types",
     "AgentArmorCompleteResult": ".agent_armor",
@@ -1042,6 +1046,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "WindowBefore": ".calendar",
     "__version__": ".version",
     "accounts": ".accounts",
+    "addresses": ".addresses",
     "agent": ".agent",
     "agent_armor": ".agent_armor",
     "api_keys": ".api_keys",
@@ -1097,6 +1102,8 @@ __all__ = [
     "Account",
     "AccountId",
     "AccountStatus",
+    "AddressAvailability",
+    "AddressForbiddenError",
     "Addresses",
     "After",
     "AgentArmorCompleteResult",
@@ -1582,6 +1589,7 @@ __all__ = [
     "WindowBefore",
     "__version__",
     "accounts",
+    "addresses",
     "agent",
     "agent_armor",
     "api_keys",

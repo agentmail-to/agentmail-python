@@ -9,6 +9,7 @@ if typing.TYPE_CHECKING:
     from .types import ClientId, CreatePodRequest, ListPodsResponse, Name, Pod, PodId
     from . import (
         accounts,
+        addresses,
         api_keys,
         audit_logs,
         browsers,
@@ -31,6 +32,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "Pod": ".types",
     "PodId": ".types",
     "accounts": ".accounts",
+    "addresses": ".addresses",
     "api_keys": ".api_keys",
     "audit_logs": ".audit_logs",
     "browsers": ".browsers",
@@ -76,6 +78,7 @@ __all__ = [
     "Pod",
     "PodId",
     "accounts",
+    "addresses",
     "api_keys",
     "audit_logs",
     "browsers",

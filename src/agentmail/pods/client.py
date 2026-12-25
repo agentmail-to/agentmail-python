@@ -18,6 +18,7 @@ from .types.pod_id import PodId
 
 if typing.TYPE_CHECKING:
     from .accounts.client import AccountsClient, AsyncAccountsClient
+    from .addresses.client import AddressesClient, AsyncAddressesClient
     from .api_keys.client import ApiKeysClient, AsyncApiKeysClient
     from .audit_logs.client import AsyncAuditLogsClient, AuditLogsClient
     from .browsers.client import AsyncBrowsersClient, BrowsersClient
@@ -53,6 +54,7 @@ class PodsClient:
         self._audit_logs: typing.Optional[AuditLogsClient] = None
         self._api_keys: typing.Optional[ApiKeysClient] = None
         self._accounts: typing.Optional[AccountsClient] = None
+        self._addresses: typing.Optional[AddressesClient] = None
 
     @property
     def with_raw_response(self) -> RawPodsClient:
@@ -360,6 +362,14 @@ class PodsClient:
             self._accounts = AccountsClient(client_wrapper=self._client_wrapper)
         return self._accounts
 
+    @property
+    def addresses(self):
+        if self._addresses is None:
+            from .addresses.client import AddressesClient  # noqa: E402
+
+            self._addresses = AddressesClient(client_wrapper=self._client_wrapper)
+        return self._addresses
+
 
 class AsyncPodsClient:
     def __init__(self, *, client_wrapper: AsyncClientWrapper):
@@ -379,6 +389,7 @@ class AsyncPodsClient:
         self._audit_logs: typing.Optional[AsyncAuditLogsClient] = None
         self._api_keys: typing.Optional[AsyncApiKeysClient] = None
         self._accounts: typing.Optional[AsyncAccountsClient] = None
+        self._addresses: typing.Optional[AsyncAddressesClient] = None
 
     @property
     def with_raw_response(self) -> AsyncRawPodsClient:
@@ -727,3 +738,11 @@ class AsyncPodsClient:
 
             self._accounts = AsyncAccountsClient(client_wrapper=self._client_wrapper)
         return self._accounts
+
+    @property
+    def addresses(self):
+        if self._addresses is None:
+            from .addresses.client import AsyncAddressesClient  # noqa: E402
+
+            self._addresses = AsyncAddressesClient(client_wrapper=self._client_wrapper)
+        return self._addresses

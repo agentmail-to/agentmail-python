@@ -1903,6 +1903,88 @@ client.accounts.update(
 </dl>
 </details>
 
+## Addresses
+<details><summary><code>client.addresses.<a href="src/agentmail/addresses/client.py">check_availability</a>(...) -> AddressAvailability</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Check whether you can claim an address for a new inbox. Requires `inbox_create`. An unavailable address returns HTTP 200 with `available: false` and up to three suggested usernames. This check does not reserve an address or check inbox limits. Another request can claim the address before you create the inbox.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.addresses.check_availability(
+    username="username",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**username:** `str` — The part before the @ sign, from 1 to 64 characters.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**domain:** `typing.Optional[str]` — Defaults to the shared AgentMail domain. Custom domains follow the same verification and ownership rules as inbox creation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Agent
 <details><summary><code>client.agent.<a href="src/agentmail/agent/client.py">sign_up</a>(...) -> AgentSignupResponse</code></summary>
 <dl>
@@ -16094,6 +16176,97 @@ client.pods.accounts.get(
 <dd>
 
 **account_id:** `AccountId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Pods Addresses
+<details><summary><code>client.pods.addresses.<a href="src/agentmail/pods/addresses/client.py">check_availability</a>(...) -> AddressAvailability</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Check whether you can claim an address for a new inbox in this pod. Requires `inbox_create`. An unavailable address returns HTTP 200 with `available: false` and up to three suggested usernames. This check does not reserve an address or check inbox limits. Another request can claim the address before you create the inbox.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.addresses.check_availability(
+    pod_id="pod_id",
+    username="username",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**username:** `str` — The part before the @ sign, from 1 to 64 characters.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**domain:** `typing.Optional[str]` — Defaults to the shared AgentMail domain. Custom domains follow the same verification and ownership rules as inbox creation.
     
 </dd>
 </dl>

@@ -10,13 +10,14 @@ from .api_key_id import ApiKeyId
 
 class ApiKeyCreator(UncheckedBaseModel):
     """
-    Identifies the creator of a signing key. A key created by an API key has
-    `api_key_id`. A signing key created by a browser session without a parent API key has `browser_id`
-    instead. Exactly one field is present.
+    Identifies the creator of a signing key. A parent key has `api_key_id`,
+    a browser session without a parent key has `browser_id`, and an MCP OAuth
+    connection has `oauth_client_id`. Exactly one field is present.
     """
 
     api_key_id: typing.Optional[ApiKeyId] = None
     browser_id: typing.Optional[str] = None
+    oauth_client_id: typing.Optional[str] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

@@ -17,6 +17,6 @@
     "should_generate_websocket_clients": true,
     "pyproject_toml": "description = \"The email inbox API for AI agents. Send, receive, reply, and manage threaded email conversations programmatically.\"\nauthors = [\"AgentMail <support@agentmail.cc>\"]\nkeywords = [\"email\", \"ai\", \"agent\", \"inbox\", \"api\", \"email-api\", \"ai-agent\", \"llm\", \"langchain\", \"crewai\", \"autonomous-agent\", \"agentmail\"]\nlicense = \"MIT\"\nhomepage = \"https://agentmail.to\"\n"
   },
-  "originGitCommit": "1150cc4e0c8706553c496688ec43ce6af14a508e",
-  "sdkVersion": "2.0.40"
+  "originGitCommit": "03446f1eddbf39cf6bdde4009aa216babcb34131",
+  "sdkVersion": "2.0.41"
 }

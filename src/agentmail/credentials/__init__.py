@@ -112,6 +112,7 @@ if typing.TYPE_CHECKING:
         UpdateCredentialUser,
     )
     from .errors import CredentialForbiddenError
+    from . import mcp
 _dynamic_imports: typing.Dict[str, str] = {
     "ApiKeyAuth": ".types",
     "ApiKeyAuth_Header": ".types",
@@ -217,6 +218,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "UpdateCredentialRp": ".types",
     "UpdateCredentialTotp": ".types",
     "UpdateCredentialUser": ".types",
+    "mcp": ".mcp",
 }
 
 
@@ -346,4 +348,5 @@ __all__ = [
     "UpdateCredentialRp",
     "UpdateCredentialTotp",
     "UpdateCredentialUser",
+    "mcp",
 ]

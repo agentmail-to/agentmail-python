@@ -36,12 +36,24 @@ Instantiate and use the client with the following:
 
 ```python
 from agentmail import AgentMail
+from agentmail.credentials import PasswordUser
 
 client = AgentMail(
     api_key="<token>",
 )
 
-client.inboxes.create()
+client.credentials.create(
+    request={
+        "type": "password",
+        "origins": [
+            "origins",
+            "origins"
+        ],
+        "user": PasswordUser(
+            name="name",
+        )
+    },
+)
 ```
 
 ## Async Client
@@ -50,6 +62,7 @@ The SDK also exports an `async` client so that you can make non-blocking calls t
 
 ```python
 import asyncio
+from agentmail.credentials import PasswordUser
 
 from agentmail import AsyncAgentMail
 
@@ -59,7 +72,18 @@ client = AsyncAgentMail(
 
 
 async def main() -> None:
-    await client.inboxes.create()
+    await client.credentials.create(
+        request={
+            "type": "password",
+            "origins": [
+                "origins",
+                "origins"
+            ],
+            "user": PasswordUser(
+                name="name",
+            )
+        },
+    )
 
 
 asyncio.run(main())
@@ -74,7 +98,7 @@ will be thrown.
 from agentmail.core.api_error import ApiError
 
 try:
-    client.inboxes.create(...)
+    client.credentials.create(...)
 except ApiError as e:
     print(e.status_code)
     print(e.body)
@@ -91,7 +115,7 @@ The `.with_raw_response` property returns a "raw" client that can be used to acc
 from agentmail import AgentMail
 
 client = AgentMail(...)
-response = client.inboxes.with_raw_response.create(...)
+response = client.credentials.with_raw_response.create(...)
 print(response.headers)  # access the response headers
 print(response.status_code)  # access the response status code
 print(response.data)  # access the underlying object
@@ -112,7 +136,7 @@ A request is deemed retryable when any of the following HTTP status codes is ret
 Use the `max_retries` request option to configure this behavior.
 
 ```python
-client.inboxes.create(..., request_options={
+client.credentials.create(..., request_options={
     "max_retries": 1
 })
 ```
@@ -127,7 +151,7 @@ from agentmail import AgentMail
 client = AgentMail(..., timeout=20.0)
 
 # Override timeout for a specific method
-client.inboxes.create(..., request_options={
+client.credentials.create(..., request_options={
     "timeout_in_seconds": 1
 })
 ```

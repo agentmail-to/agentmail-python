@@ -50,22 +50,22 @@ class InboxesClient:
     def __init__(self, *, client_wrapper: SyncClientWrapper):
         self._raw_client = RawInboxesClient(client_wrapper=client_wrapper)
         self._client_wrapper = client_wrapper
-        self._threads: typing.Optional[ThreadsClient] = None
-        self._messages: typing.Optional[MessagesClient] = None
-        self._drafts: typing.Optional[DraftsClient] = None
-        self._webhooks: typing.Optional[WebhooksClient] = None
         self._credentials: typing.Optional[CredentialsClient] = None
-        self._browsers: typing.Optional[BrowsersClient] = None
-        self._lists: typing.Optional[ListsClient] = None
-        self._forwarding: typing.Optional[ForwardingClient] = None
-        self._smart_labels: typing.Optional[SmartLabelsClient] = None
-        self._metrics: typing.Optional[MetricsClient] = None
-        self._events: typing.Optional[EventsClient] = None
+        self._accounts: typing.Optional[AccountsClient] = None
         self._aliases: typing.Optional[AliasesClient] = None
         self._api_keys: typing.Optional[ApiKeysClient] = None
-        self._accounts: typing.Optional[AccountsClient] = None
+        self._browsers: typing.Optional[BrowsersClient] = None
         self._calendar: typing.Optional[CalendarClient] = None
+        self._drafts: typing.Optional[DraftsClient] = None
+        self._events: typing.Optional[EventsClient] = None
         self._files: typing.Optional[FilesClient] = None
+        self._forwarding: typing.Optional[ForwardingClient] = None
+        self._lists: typing.Optional[ListsClient] = None
+        self._messages: typing.Optional[MessagesClient] = None
+        self._metrics: typing.Optional[MetricsClient] = None
+        self._smart_labels: typing.Optional[SmartLabelsClient] = None
+        self._threads: typing.Optional[ThreadsClient] = None
+        self._webhooks: typing.Optional[WebhooksClient] = None
 
     @property
     def with_raw_response(self) -> RawInboxesClient:
@@ -404,38 +404,6 @@ class InboxesClient:
         return _response.data
 
     @property
-    def threads(self):
-        if self._threads is None:
-            from .threads.client import ThreadsClient  # noqa: E402
-
-            self._threads = ThreadsClient(client_wrapper=self._client_wrapper)
-        return self._threads
-
-    @property
-    def messages(self):
-        if self._messages is None:
-            from .messages.client import MessagesClient  # noqa: E402
-
-            self._messages = MessagesClient(client_wrapper=self._client_wrapper)
-        return self._messages
-
-    @property
-    def drafts(self):
-        if self._drafts is None:
-            from .drafts.client import DraftsClient  # noqa: E402
-
-            self._drafts = DraftsClient(client_wrapper=self._client_wrapper)
-        return self._drafts
-
-    @property
-    def webhooks(self):
-        if self._webhooks is None:
-            from .webhooks.client import WebhooksClient  # noqa: E402
-
-            self._webhooks = WebhooksClient(client_wrapper=self._client_wrapper)
-        return self._webhooks
-
-    @property
     def credentials(self):
         if self._credentials is None:
             from .credentials.client import CredentialsClient  # noqa: E402
@@ -444,52 +412,12 @@ class InboxesClient:
         return self._credentials
 
     @property
-    def browsers(self):
-        if self._browsers is None:
-            from .browsers.client import BrowsersClient  # noqa: E402
+    def accounts(self):
+        if self._accounts is None:
+            from .accounts.client import AccountsClient  # noqa: E402
 
-            self._browsers = BrowsersClient(client_wrapper=self._client_wrapper)
-        return self._browsers
-
-    @property
-    def lists(self):
-        if self._lists is None:
-            from .lists.client import ListsClient  # noqa: E402
-
-            self._lists = ListsClient(client_wrapper=self._client_wrapper)
-        return self._lists
-
-    @property
-    def forwarding(self):
-        if self._forwarding is None:
-            from .forwarding.client import ForwardingClient  # noqa: E402
-
-            self._forwarding = ForwardingClient(client_wrapper=self._client_wrapper)
-        return self._forwarding
-
-    @property
-    def smart_labels(self):
-        if self._smart_labels is None:
-            from .smart_labels.client import SmartLabelsClient  # noqa: E402
-
-            self._smart_labels = SmartLabelsClient(client_wrapper=self._client_wrapper)
-        return self._smart_labels
-
-    @property
-    def metrics(self):
-        if self._metrics is None:
-            from .metrics.client import MetricsClient  # noqa: E402
-
-            self._metrics = MetricsClient(client_wrapper=self._client_wrapper)
-        return self._metrics
-
-    @property
-    def events(self):
-        if self._events is None:
-            from .events.client import EventsClient  # noqa: E402
-
-            self._events = EventsClient(client_wrapper=self._client_wrapper)
-        return self._events
+            self._accounts = AccountsClient(client_wrapper=self._client_wrapper)
+        return self._accounts
 
     @property
     def aliases(self):
@@ -508,12 +436,12 @@ class InboxesClient:
         return self._api_keys
 
     @property
-    def accounts(self):
-        if self._accounts is None:
-            from .accounts.client import AccountsClient  # noqa: E402
+    def browsers(self):
+        if self._browsers is None:
+            from .browsers.client import BrowsersClient  # noqa: E402
 
-            self._accounts = AccountsClient(client_wrapper=self._client_wrapper)
-        return self._accounts
+            self._browsers = BrowsersClient(client_wrapper=self._client_wrapper)
+        return self._browsers
 
     @property
     def calendar(self):
@@ -524,6 +452,22 @@ class InboxesClient:
         return self._calendar
 
     @property
+    def drafts(self):
+        if self._drafts is None:
+            from .drafts.client import DraftsClient  # noqa: E402
+
+            self._drafts = DraftsClient(client_wrapper=self._client_wrapper)
+        return self._drafts
+
+    @property
+    def events(self):
+        if self._events is None:
+            from .events.client import EventsClient  # noqa: E402
+
+            self._events = EventsClient(client_wrapper=self._client_wrapper)
+        return self._events
+
+    @property
     def files(self):
         if self._files is None:
             from .files.client import FilesClient  # noqa: E402
@@ -531,27 +475,83 @@ class InboxesClient:
             self._files = FilesClient(client_wrapper=self._client_wrapper)
         return self._files
 
+    @property
+    def forwarding(self):
+        if self._forwarding is None:
+            from .forwarding.client import ForwardingClient  # noqa: E402
+
+            self._forwarding = ForwardingClient(client_wrapper=self._client_wrapper)
+        return self._forwarding
+
+    @property
+    def lists(self):
+        if self._lists is None:
+            from .lists.client import ListsClient  # noqa: E402
+
+            self._lists = ListsClient(client_wrapper=self._client_wrapper)
+        return self._lists
+
+    @property
+    def messages(self):
+        if self._messages is None:
+            from .messages.client import MessagesClient  # noqa: E402
+
+            self._messages = MessagesClient(client_wrapper=self._client_wrapper)
+        return self._messages
+
+    @property
+    def metrics(self):
+        if self._metrics is None:
+            from .metrics.client import MetricsClient  # noqa: E402
+
+            self._metrics = MetricsClient(client_wrapper=self._client_wrapper)
+        return self._metrics
+
+    @property
+    def smart_labels(self):
+        if self._smart_labels is None:
+            from .smart_labels.client import SmartLabelsClient  # noqa: E402
+
+            self._smart_labels = SmartLabelsClient(client_wrapper=self._client_wrapper)
+        return self._smart_labels
+
+    @property
+    def threads(self):
+        if self._threads is None:
+            from .threads.client import ThreadsClient  # noqa: E402
+
+            self._threads = ThreadsClient(client_wrapper=self._client_wrapper)
+        return self._threads
+
+    @property
+    def webhooks(self):
+        if self._webhooks is None:
+            from .webhooks.client import WebhooksClient  # noqa: E402
+
+            self._webhooks = WebhooksClient(client_wrapper=self._client_wrapper)
+        return self._webhooks
+
 
 class AsyncInboxesClient:
     def __init__(self, *, client_wrapper: AsyncClientWrapper):
         self._raw_client = AsyncRawInboxesClient(client_wrapper=client_wrapper)
         self._client_wrapper = client_wrapper
-        self._threads: typing.Optional[AsyncThreadsClient] = None
-        self._messages: typing.Optional[AsyncMessagesClient] = None
-        self._drafts: typing.Optional[AsyncDraftsClient] = None
-        self._webhooks: typing.Optional[AsyncWebhooksClient] = None
         self._credentials: typing.Optional[AsyncCredentialsClient] = None
-        self._browsers: typing.Optional[AsyncBrowsersClient] = None
-        self._lists: typing.Optional[AsyncListsClient] = None
-        self._forwarding: typing.Optional[AsyncForwardingClient] = None
-        self._smart_labels: typing.Optional[AsyncSmartLabelsClient] = None
-        self._metrics: typing.Optional[AsyncMetricsClient] = None
-        self._events: typing.Optional[AsyncEventsClient] = None
+        self._accounts: typing.Optional[AsyncAccountsClient] = None
         self._aliases: typing.Optional[AsyncAliasesClient] = None
         self._api_keys: typing.Optional[AsyncApiKeysClient] = None
-        self._accounts: typing.Optional[AsyncAccountsClient] = None
+        self._browsers: typing.Optional[AsyncBrowsersClient] = None
         self._calendar: typing.Optional[AsyncCalendarClient] = None
+        self._drafts: typing.Optional[AsyncDraftsClient] = None
+        self._events: typing.Optional[AsyncEventsClient] = None
         self._files: typing.Optional[AsyncFilesClient] = None
+        self._forwarding: typing.Optional[AsyncForwardingClient] = None
+        self._lists: typing.Optional[AsyncListsClient] = None
+        self._messages: typing.Optional[AsyncMessagesClient] = None
+        self._metrics: typing.Optional[AsyncMetricsClient] = None
+        self._smart_labels: typing.Optional[AsyncSmartLabelsClient] = None
+        self._threads: typing.Optional[AsyncThreadsClient] = None
+        self._webhooks: typing.Optional[AsyncWebhooksClient] = None
 
     @property
     def with_raw_response(self) -> AsyncRawInboxesClient:
@@ -948,38 +948,6 @@ class AsyncInboxesClient:
         return _response.data
 
     @property
-    def threads(self):
-        if self._threads is None:
-            from .threads.client import AsyncThreadsClient  # noqa: E402
-
-            self._threads = AsyncThreadsClient(client_wrapper=self._client_wrapper)
-        return self._threads
-
-    @property
-    def messages(self):
-        if self._messages is None:
-            from .messages.client import AsyncMessagesClient  # noqa: E402
-
-            self._messages = AsyncMessagesClient(client_wrapper=self._client_wrapper)
-        return self._messages
-
-    @property
-    def drafts(self):
-        if self._drafts is None:
-            from .drafts.client import AsyncDraftsClient  # noqa: E402
-
-            self._drafts = AsyncDraftsClient(client_wrapper=self._client_wrapper)
-        return self._drafts
-
-    @property
-    def webhooks(self):
-        if self._webhooks is None:
-            from .webhooks.client import AsyncWebhooksClient  # noqa: E402
-
-            self._webhooks = AsyncWebhooksClient(client_wrapper=self._client_wrapper)
-        return self._webhooks
-
-    @property
     def credentials(self):
         if self._credentials is None:
             from .credentials.client import AsyncCredentialsClient  # noqa: E402
@@ -988,52 +956,12 @@ class AsyncInboxesClient:
         return self._credentials
 
     @property
-    def browsers(self):
-        if self._browsers is None:
-            from .browsers.client import AsyncBrowsersClient  # noqa: E402
+    def accounts(self):
+        if self._accounts is None:
+            from .accounts.client import AsyncAccountsClient  # noqa: E402
 
-            self._browsers = AsyncBrowsersClient(client_wrapper=self._client_wrapper)
-        return self._browsers
-
-    @property
-    def lists(self):
-        if self._lists is None:
-            from .lists.client import AsyncListsClient  # noqa: E402
-
-            self._lists = AsyncListsClient(client_wrapper=self._client_wrapper)
-        return self._lists
-
-    @property
-    def forwarding(self):
-        if self._forwarding is None:
-            from .forwarding.client import AsyncForwardingClient  # noqa: E402
-
-            self._forwarding = AsyncForwardingClient(client_wrapper=self._client_wrapper)
-        return self._forwarding
-
-    @property
-    def smart_labels(self):
-        if self._smart_labels is None:
-            from .smart_labels.client import AsyncSmartLabelsClient  # noqa: E402
-
-            self._smart_labels = AsyncSmartLabelsClient(client_wrapper=self._client_wrapper)
-        return self._smart_labels
-
-    @property
-    def metrics(self):
-        if self._metrics is None:
-            from .metrics.client import AsyncMetricsClient  # noqa: E402
-
-            self._metrics = AsyncMetricsClient(client_wrapper=self._client_wrapper)
-        return self._metrics
-
-    @property
-    def events(self):
-        if self._events is None:
-            from .events.client import AsyncEventsClient  # noqa: E402
-
-            self._events = AsyncEventsClient(client_wrapper=self._client_wrapper)
-        return self._events
+            self._accounts = AsyncAccountsClient(client_wrapper=self._client_wrapper)
+        return self._accounts
 
     @property
     def aliases(self):
@@ -1052,12 +980,12 @@ class AsyncInboxesClient:
         return self._api_keys
 
     @property
-    def accounts(self):
-        if self._accounts is None:
-            from .accounts.client import AsyncAccountsClient  # noqa: E402
+    def browsers(self):
+        if self._browsers is None:
+            from .browsers.client import AsyncBrowsersClient  # noqa: E402
 
-            self._accounts = AsyncAccountsClient(client_wrapper=self._client_wrapper)
-        return self._accounts
+            self._browsers = AsyncBrowsersClient(client_wrapper=self._client_wrapper)
+        return self._browsers
 
     @property
     def calendar(self):
@@ -1068,9 +996,81 @@ class AsyncInboxesClient:
         return self._calendar
 
     @property
+    def drafts(self):
+        if self._drafts is None:
+            from .drafts.client import AsyncDraftsClient  # noqa: E402
+
+            self._drafts = AsyncDraftsClient(client_wrapper=self._client_wrapper)
+        return self._drafts
+
+    @property
+    def events(self):
+        if self._events is None:
+            from .events.client import AsyncEventsClient  # noqa: E402
+
+            self._events = AsyncEventsClient(client_wrapper=self._client_wrapper)
+        return self._events
+
+    @property
     def files(self):
         if self._files is None:
             from .files.client import AsyncFilesClient  # noqa: E402
 
             self._files = AsyncFilesClient(client_wrapper=self._client_wrapper)
         return self._files
+
+    @property
+    def forwarding(self):
+        if self._forwarding is None:
+            from .forwarding.client import AsyncForwardingClient  # noqa: E402
+
+            self._forwarding = AsyncForwardingClient(client_wrapper=self._client_wrapper)
+        return self._forwarding
+
+    @property
+    def lists(self):
+        if self._lists is None:
+            from .lists.client import AsyncListsClient  # noqa: E402
+
+            self._lists = AsyncListsClient(client_wrapper=self._client_wrapper)
+        return self._lists
+
+    @property
+    def messages(self):
+        if self._messages is None:
+            from .messages.client import AsyncMessagesClient  # noqa: E402
+
+            self._messages = AsyncMessagesClient(client_wrapper=self._client_wrapper)
+        return self._messages
+
+    @property
+    def metrics(self):
+        if self._metrics is None:
+            from .metrics.client import AsyncMetricsClient  # noqa: E402
+
+            self._metrics = AsyncMetricsClient(client_wrapper=self._client_wrapper)
+        return self._metrics
+
+    @property
+    def smart_labels(self):
+        if self._smart_labels is None:
+            from .smart_labels.client import AsyncSmartLabelsClient  # noqa: E402
+
+            self._smart_labels = AsyncSmartLabelsClient(client_wrapper=self._client_wrapper)
+        return self._smart_labels
+
+    @property
+    def threads(self):
+        if self._threads is None:
+            from .threads.client import AsyncThreadsClient  # noqa: E402
+
+            self._threads = AsyncThreadsClient(client_wrapper=self._client_wrapper)
+        return self._threads
+
+    @property
+    def webhooks(self):
+        if self._webhooks is None:
+            from .webhooks.client import AsyncWebhooksClient  # noqa: E402
+
+            self._webhooks = AsyncWebhooksClient(client_wrapper=self._client_wrapper)
+        return self._webhooks

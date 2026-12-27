@@ -100,6 +100,7 @@ class AgentMail:
             timeout=_defaulted_timeout,
             logging=logging,
         )
+        self._credentials: typing.Optional[CredentialsClient] = None
         self._inboxes: typing.Optional[InboxesClient] = None
         self._pods: typing.Optional[PodsClient] = None
         self._webhooks: typing.Optional[WebhooksClient] = None
@@ -111,7 +112,6 @@ class AgentMail:
         self._audit_logs: typing.Optional[AuditLogsClient] = None
         self._auth: typing.Optional[AuthClient] = None
         self._browsers: typing.Optional[BrowsersClient] = None
-        self._credentials: typing.Optional[CredentialsClient] = None
         self._domains: typing.Optional[DomainsClient] = None
         self._drafts: typing.Optional[DraftsClient] = None
         self._forwarding: typing.Optional[ForwardingClient] = None
@@ -121,6 +121,14 @@ class AgentMail:
         self._smart_labels: typing.Optional[SmartLabelsClient] = None
         self._threads: typing.Optional[ThreadsClient] = None
         self._websockets: typing.Optional[WebsocketsClient] = None
+
+    @property
+    def credentials(self):
+        if self._credentials is None:
+            from .credentials.client import CredentialsClient  # noqa: E402
+
+            self._credentials = CredentialsClient(client_wrapper=self._client_wrapper)
+        return self._credentials
 
     @property
     def inboxes(self):
@@ -209,14 +217,6 @@ class AgentMail:
 
             self._browsers = BrowsersClient(client_wrapper=self._client_wrapper)
         return self._browsers
-
-    @property
-    def credentials(self):
-        if self._credentials is None:
-            from .credentials.client import CredentialsClient  # noqa: E402
-
-            self._credentials = CredentialsClient(client_wrapper=self._client_wrapper)
-        return self._credentials
 
     @property
     def domains(self):
@@ -357,6 +357,7 @@ class AsyncAgentMail:
             timeout=_defaulted_timeout,
             logging=logging,
         )
+        self._credentials: typing.Optional[AsyncCredentialsClient] = None
         self._inboxes: typing.Optional[AsyncInboxesClient] = None
         self._pods: typing.Optional[AsyncPodsClient] = None
         self._webhooks: typing.Optional[AsyncWebhooksClient] = None
@@ -368,7 +369,6 @@ class AsyncAgentMail:
         self._audit_logs: typing.Optional[AsyncAuditLogsClient] = None
         self._auth: typing.Optional[AsyncAuthClient] = None
         self._browsers: typing.Optional[AsyncBrowsersClient] = None
-        self._credentials: typing.Optional[AsyncCredentialsClient] = None
         self._domains: typing.Optional[AsyncDomainsClient] = None
         self._drafts: typing.Optional[AsyncDraftsClient] = None
         self._forwarding: typing.Optional[AsyncForwardingClient] = None
@@ -378,6 +378,14 @@ class AsyncAgentMail:
         self._smart_labels: typing.Optional[AsyncSmartLabelsClient] = None
         self._threads: typing.Optional[AsyncThreadsClient] = None
         self._websockets: typing.Optional[AsyncWebsocketsClient] = None
+
+    @property
+    def credentials(self):
+        if self._credentials is None:
+            from .credentials.client import AsyncCredentialsClient  # noqa: E402
+
+            self._credentials = AsyncCredentialsClient(client_wrapper=self._client_wrapper)
+        return self._credentials
 
     @property
     def inboxes(self):
@@ -466,14 +474,6 @@ class AsyncAgentMail:
 
             self._browsers = AsyncBrowsersClient(client_wrapper=self._client_wrapper)
         return self._browsers
-
-    @property
-    def credentials(self):
-        if self._credentials is None:
-            from .credentials.client import AsyncCredentialsClient  # noqa: E402
-
-            self._credentials = AsyncCredentialsClient(client_wrapper=self._client_wrapper)
-        return self._credentials
 
     @property
     def domains(self):

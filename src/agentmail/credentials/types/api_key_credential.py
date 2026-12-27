@@ -4,13 +4,12 @@ import typing
 
 import pydantic
 from ...core.pydantic_utilities import IS_PYDANTIC_V2
-from ...core.unchecked_base_model import UncheckedBaseModel
-from .credential_expires_at import CredentialExpiresAt
+from .api_key_auth import ApiKeyAuth
+from .base_credential import BaseCredential
 
 
-class RotateApiKeyCredential(UncheckedBaseModel):
-    value: str
-    expires_at: typing.Optional[CredentialExpiresAt] = None
+class ApiKeyCredential(BaseCredential):
+    auth: ApiKeyAuth
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

@@ -5,6 +5,7 @@ import typing
 from ...core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ...core.request_options import RequestOptions
 from ...credentials.types.assert_credential_response import AssertCredentialResponse
+from ...credentials.types.call_mcp_tool_response import CallMcpToolResponse
 from ...credentials.types.create_credential_request import CreateCredentialRequest
 from ...credentials.types.credential import Credential
 from ...credentials.types.credential_expires_at import CredentialExpiresAt
@@ -12,11 +13,17 @@ from ...credentials.types.credential_id import CredentialId
 from ...credentials.types.credential_key import CredentialKey
 from ...credentials.types.credential_name import CredentialName
 from ...credentials.types.credential_origin import CredentialOrigin
+from ...credentials.types.get_mcp_prompt_response import GetMcpPromptResponse
 from ...credentials.types.list_credentials_response import ListCredentialsResponse
+from ...credentials.types.list_mcp_prompts_response import ListMcpPromptsResponse
+from ...credentials.types.list_mcp_resource_templates_response import ListMcpResourceTemplatesResponse
+from ...credentials.types.list_mcp_resources_response import ListMcpResourcesResponse
+from ...credentials.types.list_mcp_tools_response import ListMcpToolsResponse
 from ...credentials.types.proxy_credential_response import ProxyCredentialResponse
 from ...credentials.types.proxy_method import ProxyMethod
 from ...credentials.types.public_key_credential_creation_options import PublicKeyCredentialCreationOptions
 from ...credentials.types.public_key_credential_request_options import PublicKeyCredentialRequestOptions
+from ...credentials.types.read_mcp_resource_response import ReadMcpResourceResponse
 from ...credentials.types.register_passkey_response import RegisterPasskeyResponse
 from ...credentials.types.retrieve_credential_response import RetrieveCredentialResponse
 from ...credentials.types.rotate_credential_request import RotateCredentialRequest
@@ -413,7 +420,7 @@ class CredentialsClient:
         pod_id: PodId,
         credential_id: CredentialId,
         *,
-        request: RotateCredentialRequest,
+        request: typing.Optional[RotateCredentialRequest] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> Credential:
         """
@@ -423,7 +430,7 @@ class CredentialsClient:
 
         credential_id : CredentialId
 
-        request : RotateCredentialRequest
+        request : typing.Optional[RotateCredentialRequest]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -435,7 +442,6 @@ class CredentialsClient:
         Examples
         --------
         from agentmail import AgentMail
-        from agentmail.credentials import RotateCredentialRequest_Password
 
         client = AgentMail(
             api_key="YOUR_API_KEY",
@@ -443,7 +449,6 @@ class CredentialsClient:
         client.pods.credentials.rotate(
             pod_id="pod_id",
             credential_id="credential_id",
-            request=RotateCredentialRequest_Password(),
         )
         """
         _response = self._raw_client.rotate(pod_id, credential_id, request=request, request_options=request_options)
@@ -612,6 +617,300 @@ class CredentialsClient:
         """
         _response = self._raw_client.proxy(
             pod_id, credential_id, url=url, method=method, headers=headers, body=body, request_options=request_options
+        )
+        return _response.data
+
+    def list_mcp_tools(
+        self,
+        pod_id: PodId,
+        credential_id: CredentialId,
+        *,
+        cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListMcpToolsResponse:
+        """
+        Parameters
+        ----------
+        pod_id : PodId
+
+        credential_id : CredentialId
+
+        cursor : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListMcpToolsResponse
+
+        Examples
+        --------
+        from agentmail import AgentMail
+
+        client = AgentMail(
+            api_key="YOUR_API_KEY",
+        )
+        client.pods.credentials.list_mcp_tools(
+            pod_id="pod_id",
+            credential_id="credential_id",
+        )
+        """
+        _response = self._raw_client.list_mcp_tools(
+            pod_id, credential_id, cursor=cursor, request_options=request_options
+        )
+        return _response.data
+
+    def call_mcp_tool(
+        self,
+        pod_id: PodId,
+        credential_id: CredentialId,
+        *,
+        name: str,
+        arguments: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> CallMcpToolResponse:
+        """
+        Parameters
+        ----------
+        pod_id : PodId
+
+        credential_id : CredentialId
+
+        name : str
+
+        arguments : typing.Optional[typing.Dict[str, typing.Any]]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CallMcpToolResponse
+
+        Examples
+        --------
+        from agentmail import AgentMail
+
+        client = AgentMail(
+            api_key="YOUR_API_KEY",
+        )
+        client.pods.credentials.call_mcp_tool(
+            pod_id="pod_id",
+            credential_id="credential_id",
+            name="name",
+        )
+        """
+        _response = self._raw_client.call_mcp_tool(
+            pod_id, credential_id, name=name, arguments=arguments, request_options=request_options
+        )
+        return _response.data
+
+    def list_mcp_resources(
+        self,
+        pod_id: PodId,
+        credential_id: CredentialId,
+        *,
+        cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListMcpResourcesResponse:
+        """
+        Parameters
+        ----------
+        pod_id : PodId
+
+        credential_id : CredentialId
+
+        cursor : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListMcpResourcesResponse
+
+        Examples
+        --------
+        from agentmail import AgentMail
+
+        client = AgentMail(
+            api_key="YOUR_API_KEY",
+        )
+        client.pods.credentials.list_mcp_resources(
+            pod_id="pod_id",
+            credential_id="credential_id",
+        )
+        """
+        _response = self._raw_client.list_mcp_resources(
+            pod_id, credential_id, cursor=cursor, request_options=request_options
+        )
+        return _response.data
+
+    def list_mcp_resource_templates(
+        self,
+        pod_id: PodId,
+        credential_id: CredentialId,
+        *,
+        cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListMcpResourceTemplatesResponse:
+        """
+        Parameters
+        ----------
+        pod_id : PodId
+
+        credential_id : CredentialId
+
+        cursor : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListMcpResourceTemplatesResponse
+
+        Examples
+        --------
+        from agentmail import AgentMail
+
+        client = AgentMail(
+            api_key="YOUR_API_KEY",
+        )
+        client.pods.credentials.list_mcp_resource_templates(
+            pod_id="pod_id",
+            credential_id="credential_id",
+        )
+        """
+        _response = self._raw_client.list_mcp_resource_templates(
+            pod_id, credential_id, cursor=cursor, request_options=request_options
+        )
+        return _response.data
+
+    def read_mcp_resource(
+        self,
+        pod_id: PodId,
+        credential_id: CredentialId,
+        *,
+        uri: str,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ReadMcpResourceResponse:
+        """
+        Parameters
+        ----------
+        pod_id : PodId
+
+        credential_id : CredentialId
+
+        uri : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ReadMcpResourceResponse
+
+        Examples
+        --------
+        from agentmail import AgentMail
+
+        client = AgentMail(
+            api_key="YOUR_API_KEY",
+        )
+        client.pods.credentials.read_mcp_resource(
+            pod_id="pod_id",
+            credential_id="credential_id",
+            uri="uri",
+        )
+        """
+        _response = self._raw_client.read_mcp_resource(pod_id, credential_id, uri=uri, request_options=request_options)
+        return _response.data
+
+    def list_mcp_prompts(
+        self,
+        pod_id: PodId,
+        credential_id: CredentialId,
+        *,
+        cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListMcpPromptsResponse:
+        """
+        Parameters
+        ----------
+        pod_id : PodId
+
+        credential_id : CredentialId
+
+        cursor : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListMcpPromptsResponse
+
+        Examples
+        --------
+        from agentmail import AgentMail
+
+        client = AgentMail(
+            api_key="YOUR_API_KEY",
+        )
+        client.pods.credentials.list_mcp_prompts(
+            pod_id="pod_id",
+            credential_id="credential_id",
+        )
+        """
+        _response = self._raw_client.list_mcp_prompts(
+            pod_id, credential_id, cursor=cursor, request_options=request_options
+        )
+        return _response.data
+
+    def get_mcp_prompt(
+        self,
+        pod_id: PodId,
+        credential_id: CredentialId,
+        *,
+        name: str,
+        arguments: typing.Optional[typing.Dict[str, str]] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> GetMcpPromptResponse:
+        """
+        Parameters
+        ----------
+        pod_id : PodId
+
+        credential_id : CredentialId
+
+        name : str
+
+        arguments : typing.Optional[typing.Dict[str, str]]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetMcpPromptResponse
+
+        Examples
+        --------
+        from agentmail import AgentMail
+
+        client = AgentMail(
+            api_key="YOUR_API_KEY",
+        )
+        client.pods.credentials.get_mcp_prompt(
+            pod_id="pod_id",
+            credential_id="credential_id",
+            name="name",
+        )
+        """
+        _response = self._raw_client.get_mcp_prompt(
+            pod_id, credential_id, name=name, arguments=arguments, request_options=request_options
         )
         return _response.data
 
@@ -1052,7 +1351,7 @@ class AsyncCredentialsClient:
         pod_id: PodId,
         credential_id: CredentialId,
         *,
-        request: RotateCredentialRequest,
+        request: typing.Optional[RotateCredentialRequest] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> Credential:
         """
@@ -1062,7 +1361,7 @@ class AsyncCredentialsClient:
 
         credential_id : CredentialId
 
-        request : RotateCredentialRequest
+        request : typing.Optional[RotateCredentialRequest]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1076,7 +1375,6 @@ class AsyncCredentialsClient:
         import asyncio
 
         from agentmail import AsyncAgentMail
-        from agentmail.credentials import RotateCredentialRequest_Password
 
         client = AsyncAgentMail(
             api_key="YOUR_API_KEY",
@@ -1087,7 +1385,6 @@ class AsyncCredentialsClient:
             await client.pods.credentials.rotate(
                 pod_id="pod_id",
                 credential_id="credential_id",
-                request=RotateCredentialRequest_Password(),
             )
 
 
@@ -1295,5 +1592,357 @@ class AsyncCredentialsClient:
         """
         _response = await self._raw_client.proxy(
             pod_id, credential_id, url=url, method=method, headers=headers, body=body, request_options=request_options
+        )
+        return _response.data
+
+    async def list_mcp_tools(
+        self,
+        pod_id: PodId,
+        credential_id: CredentialId,
+        *,
+        cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListMcpToolsResponse:
+        """
+        Parameters
+        ----------
+        pod_id : PodId
+
+        credential_id : CredentialId
+
+        cursor : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListMcpToolsResponse
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmail import AsyncAgentMail
+
+        client = AsyncAgentMail(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.pods.credentials.list_mcp_tools(
+                pod_id="pod_id",
+                credential_id="credential_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.list_mcp_tools(
+            pod_id, credential_id, cursor=cursor, request_options=request_options
+        )
+        return _response.data
+
+    async def call_mcp_tool(
+        self,
+        pod_id: PodId,
+        credential_id: CredentialId,
+        *,
+        name: str,
+        arguments: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> CallMcpToolResponse:
+        """
+        Parameters
+        ----------
+        pod_id : PodId
+
+        credential_id : CredentialId
+
+        name : str
+
+        arguments : typing.Optional[typing.Dict[str, typing.Any]]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CallMcpToolResponse
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmail import AsyncAgentMail
+
+        client = AsyncAgentMail(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.pods.credentials.call_mcp_tool(
+                pod_id="pod_id",
+                credential_id="credential_id",
+                name="name",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.call_mcp_tool(
+            pod_id, credential_id, name=name, arguments=arguments, request_options=request_options
+        )
+        return _response.data
+
+    async def list_mcp_resources(
+        self,
+        pod_id: PodId,
+        credential_id: CredentialId,
+        *,
+        cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListMcpResourcesResponse:
+        """
+        Parameters
+        ----------
+        pod_id : PodId
+
+        credential_id : CredentialId
+
+        cursor : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListMcpResourcesResponse
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmail import AsyncAgentMail
+
+        client = AsyncAgentMail(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.pods.credentials.list_mcp_resources(
+                pod_id="pod_id",
+                credential_id="credential_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.list_mcp_resources(
+            pod_id, credential_id, cursor=cursor, request_options=request_options
+        )
+        return _response.data
+
+    async def list_mcp_resource_templates(
+        self,
+        pod_id: PodId,
+        credential_id: CredentialId,
+        *,
+        cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListMcpResourceTemplatesResponse:
+        """
+        Parameters
+        ----------
+        pod_id : PodId
+
+        credential_id : CredentialId
+
+        cursor : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListMcpResourceTemplatesResponse
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmail import AsyncAgentMail
+
+        client = AsyncAgentMail(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.pods.credentials.list_mcp_resource_templates(
+                pod_id="pod_id",
+                credential_id="credential_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.list_mcp_resource_templates(
+            pod_id, credential_id, cursor=cursor, request_options=request_options
+        )
+        return _response.data
+
+    async def read_mcp_resource(
+        self,
+        pod_id: PodId,
+        credential_id: CredentialId,
+        *,
+        uri: str,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ReadMcpResourceResponse:
+        """
+        Parameters
+        ----------
+        pod_id : PodId
+
+        credential_id : CredentialId
+
+        uri : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ReadMcpResourceResponse
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmail import AsyncAgentMail
+
+        client = AsyncAgentMail(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.pods.credentials.read_mcp_resource(
+                pod_id="pod_id",
+                credential_id="credential_id",
+                uri="uri",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.read_mcp_resource(
+            pod_id, credential_id, uri=uri, request_options=request_options
+        )
+        return _response.data
+
+    async def list_mcp_prompts(
+        self,
+        pod_id: PodId,
+        credential_id: CredentialId,
+        *,
+        cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListMcpPromptsResponse:
+        """
+        Parameters
+        ----------
+        pod_id : PodId
+
+        credential_id : CredentialId
+
+        cursor : typing.Optional[str]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListMcpPromptsResponse
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmail import AsyncAgentMail
+
+        client = AsyncAgentMail(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.pods.credentials.list_mcp_prompts(
+                pod_id="pod_id",
+                credential_id="credential_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.list_mcp_prompts(
+            pod_id, credential_id, cursor=cursor, request_options=request_options
+        )
+        return _response.data
+
+    async def get_mcp_prompt(
+        self,
+        pod_id: PodId,
+        credential_id: CredentialId,
+        *,
+        name: str,
+        arguments: typing.Optional[typing.Dict[str, str]] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> GetMcpPromptResponse:
+        """
+        Parameters
+        ----------
+        pod_id : PodId
+
+        credential_id : CredentialId
+
+        name : str
+
+        arguments : typing.Optional[typing.Dict[str, str]]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetMcpPromptResponse
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmail import AsyncAgentMail
+
+        client = AsyncAgentMail(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.pods.credentials.get_mcp_prompt(
+                pod_id="pod_id",
+                credential_id="credential_id",
+                name="name",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_mcp_prompt(
+            pod_id, credential_id, name=name, arguments=arguments, request_options=request_options
         )
         return _response.data

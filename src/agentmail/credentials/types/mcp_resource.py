@@ -3,14 +3,21 @@
 import typing
 
 import pydantic
+import typing_extensions
 from ...core.pydantic_utilities import IS_PYDANTIC_V2
+from ...core.serialization import FieldMetadata
 from ...core.unchecked_base_model import UncheckedBaseModel
-from .credential_expires_at import CredentialExpiresAt
 
 
-class RotateSecretCredential(UncheckedBaseModel):
-    value: str
-    expires_at: typing.Optional[CredentialExpiresAt] = None
+class McpResource(UncheckedBaseModel):
+    uri: str
+    name: str
+    title: typing.Optional[str] = None
+    description: typing.Optional[str] = None
+    mime_type: typing_extensions.Annotated[
+        typing.Optional[str], FieldMetadata(alias="mimeType"), pydantic.Field(alias="mimeType")
+    ] = None
+    size: typing.Optional[int] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

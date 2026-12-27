@@ -3,5 +3,5 @@
 import typing
 
 CredentialType = typing.Union[
-    typing.Literal["password", "totp", "secret", "signing_key", "passkey", "api_key"], typing.Any
+    typing.Literal["password", "totp", "secret", "signing_key", "passkey", "api_key", "oauth"], typing.Any
 ]

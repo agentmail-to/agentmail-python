@@ -6,10 +6,15 @@ import pydantic
 from ...core.pydantic_utilities import IS_PYDANTIC_V2
 from ...core.unchecked_base_model import UncheckedBaseModel
 from .credential_expires_at import CredentialExpiresAt
+from .credential_key import CredentialKey
+from .credential_name import CredentialName
 
 
-class RotateSigningKeyCredential(UncheckedBaseModel):
-    private_key: typing.Optional[str] = None
+class CreateOAuthCredential(UncheckedBaseModel):
+    name: typing.Optional[CredentialName] = None
+    key: typing.Optional[CredentialKey] = None
+    resource: str
+    scopes: typing.Optional[typing.List[str]] = None
     expires_at: typing.Optional[CredentialExpiresAt] = None
 
     if IS_PYDANTIC_V2:

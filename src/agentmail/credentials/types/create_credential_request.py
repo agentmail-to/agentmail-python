@@ -114,6 +114,24 @@ class CreateCredentialRequest_ApiKey(UncheckedBaseModel):
             extra = pydantic.Extra.allow
 
 
+class CreateCredentialRequest_Oauth(UncheckedBaseModel):
+    type: typing.Literal["oauth"] = "oauth"
+    name: typing.Optional[CredentialName] = None
+    key: typing.Optional[CredentialKey] = None
+    resource: str
+    scopes: typing.Optional[typing.List[str]] = None
+    expires_at: typing.Optional[CredentialExpiresAt] = None
+
+    if IS_PYDANTIC_V2:
+        model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
+    else:
+
+        class Config:
+            frozen = True
+            smart_union = True
+            extra = pydantic.Extra.allow
+
+
 CreateCredentialRequest = typing_extensions.Annotated[
     typing.Union[
         CreateCredentialRequest_Password,
@@ -121,6 +139,7 @@ CreateCredentialRequest = typing_extensions.Annotated[
         CreateCredentialRequest_Secret,
         CreateCredentialRequest_SigningKey,
         CreateCredentialRequest_ApiKey,
+        CreateCredentialRequest_Oauth,
     ],
     UnionMetadata(discriminant="type"),
 ]

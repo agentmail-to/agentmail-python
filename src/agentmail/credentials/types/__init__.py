@@ -7,6 +7,7 @@ from importlib import import_module
 
 if typing.TYPE_CHECKING:
     from .api_key_auth import ApiKeyAuth, ApiKeyAuth_Header, ApiKeyAuth_Query
+    from .api_key_credential import ApiKeyCredential
     from .api_key_header_auth import ApiKeyHeaderAuth
     from .api_key_query_auth import ApiKeyQueryAuth
     from .assert_credential_request import AssertCredentialRequest
@@ -14,20 +15,34 @@ if typing.TYPE_CHECKING:
     from .authentication_response import AuthenticationResponse
     from .authenticator_assertion_response import AuthenticatorAssertionResponse
     from .authenticator_attestation_response import AuthenticatorAttestationResponse
+    from .base_credential import BaseCredential
+    from .call_mcp_tool_request import CallMcpToolRequest
+    from .call_mcp_tool_response import CallMcpToolResponse
     from .create_api_key_credential import CreateApiKeyCredential
     from .create_credential_request import (
         CreateCredentialRequest,
         CreateCredentialRequest_ApiKey,
+        CreateCredentialRequest_Oauth,
         CreateCredentialRequest_Password,
         CreateCredentialRequest_Secret,
         CreateCredentialRequest_SigningKey,
         CreateCredentialRequest_Totp,
     )
+    from .create_o_auth_credential import CreateOAuthCredential
     from .create_password_credential import CreatePasswordCredential
     from .create_secret_credential import CreateSecretCredential
     from .create_signing_key_credential import CreateSigningKeyCredential
     from .create_totp_credential import CreateTotpCredential
-    from .credential import Credential
+    from .credential import (
+        Credential,
+        Credential_ApiKey,
+        Credential_Oauth,
+        Credential_Passkey,
+        Credential_Password,
+        Credential_Secret,
+        Credential_SigningKey,
+        Credential_Totp,
+    )
     from .credential_expires_at import CredentialExpiresAt
     from .credential_id import CredentialId
     from .credential_item import CredentialItem
@@ -38,7 +53,26 @@ if typing.TYPE_CHECKING:
     from .credential_rp import CredentialRp
     from .credential_type import CredentialType
     from .credential_user import CredentialUser
+    from .get_mcp_prompt_request import GetMcpPromptRequest
+    from .get_mcp_prompt_response import GetMcpPromptResponse
     from .list_credentials_response import ListCredentialsResponse
+    from .list_mcp_prompts_response import ListMcpPromptsResponse
+    from .list_mcp_resource_templates_response import ListMcpResourceTemplatesResponse
+    from .list_mcp_resources_response import ListMcpResourcesResponse
+    from .list_mcp_tools_response import ListMcpToolsResponse
+    from .mcp_content import McpContent
+    from .mcp_prompt import McpPrompt
+    from .mcp_prompt_argument import McpPromptArgument
+    from .mcp_prompt_message import McpPromptMessage
+    from .mcp_prompt_role import McpPromptRole
+    from .mcp_resource import McpResource
+    from .mcp_resource_contents import McpResourceContents
+    from .mcp_resource_template import McpResourceTemplate
+    from .mcp_tool import McpTool
+    from .o_auth_credential import OAuthCredential
+    from .o_auth_status import OAuthStatus
+    from .passkey_credential import PasskeyCredential
+    from .password_credential import PasswordCredential
     from .password_user import PasswordUser
     from .proxy_body_encoding import ProxyBodyEncoding
     from .proxy_credential_request import ProxyCredentialRequest
@@ -50,6 +84,8 @@ if typing.TYPE_CHECKING:
     from .public_key_credential_request_options import PublicKeyCredentialRequestOptions
     from .public_key_credential_rp_entity import PublicKeyCredentialRpEntity
     from .public_key_credential_user_entity import PublicKeyCredentialUserEntity
+    from .read_mcp_resource_request import ReadMcpResourceRequest
+    from .read_mcp_resource_response import ReadMcpResourceResponse
     from .register_passkey_request import RegisterPasskeyRequest
     from .register_passkey_response import RegisterPasskeyResponse
     from .registration_response import RegistrationResponse
@@ -63,23 +99,14 @@ if typing.TYPE_CHECKING:
     from .retrieved_password import RetrievedPassword
     from .retrieved_secret import RetrievedSecret
     from .retrieved_totp import RetrievedTotp
-    from .rotate_api_key_credential import RotateApiKeyCredential
-    from .rotate_credential_request import (
-        RotateCredentialRequest,
-        RotateCredentialRequest_ApiKey,
-        RotateCredentialRequest_Password,
-        RotateCredentialRequest_Secret,
-        RotateCredentialRequest_SigningKey,
-        RotateCredentialRequest_Totp,
-    )
-    from .rotate_password_credential import RotatePasswordCredential
-    from .rotate_secret_credential import RotateSecretCredential
-    from .rotate_signing_key_credential import RotateSigningKeyCredential
-    from .rotate_totp_credential import RotateTotpCredential
+    from .rotate_credential_request import RotateCredentialRequest
+    from .secret_credential import SecretCredential
     from .sign_credential_request import SignCredentialRequest
     from .sign_credential_response import SignCredentialResponse
     from .signing_algorithm import SigningAlgorithm
+    from .signing_key_credential import SigningKeyCredential
     from .totp_algorithm import TotpAlgorithm
+    from .totp_credential import TotpCredential
     from .totp_settings import TotpSettings
     from .totp_user import TotpUser
     from .update_credential_request import UpdateCredentialRequest
@@ -90,6 +117,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ApiKeyAuth": ".api_key_auth",
     "ApiKeyAuth_Header": ".api_key_auth",
     "ApiKeyAuth_Query": ".api_key_auth",
+    "ApiKeyCredential": ".api_key_credential",
     "ApiKeyHeaderAuth": ".api_key_header_auth",
     "ApiKeyQueryAuth": ".api_key_query_auth",
     "AssertCredentialRequest": ".assert_credential_request",
@@ -97,13 +125,18 @@ _dynamic_imports: typing.Dict[str, str] = {
     "AuthenticationResponse": ".authentication_response",
     "AuthenticatorAssertionResponse": ".authenticator_assertion_response",
     "AuthenticatorAttestationResponse": ".authenticator_attestation_response",
+    "BaseCredential": ".base_credential",
+    "CallMcpToolRequest": ".call_mcp_tool_request",
+    "CallMcpToolResponse": ".call_mcp_tool_response",
     "CreateApiKeyCredential": ".create_api_key_credential",
     "CreateCredentialRequest": ".create_credential_request",
     "CreateCredentialRequest_ApiKey": ".create_credential_request",
+    "CreateCredentialRequest_Oauth": ".create_credential_request",
     "CreateCredentialRequest_Password": ".create_credential_request",
     "CreateCredentialRequest_Secret": ".create_credential_request",
     "CreateCredentialRequest_SigningKey": ".create_credential_request",
     "CreateCredentialRequest_Totp": ".create_credential_request",
+    "CreateOAuthCredential": ".create_o_auth_credential",
     "CreatePasswordCredential": ".create_password_credential",
     "CreateSecretCredential": ".create_secret_credential",
     "CreateSigningKeyCredential": ".create_signing_key_credential",
@@ -119,7 +152,33 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CredentialRp": ".credential_rp",
     "CredentialType": ".credential_type",
     "CredentialUser": ".credential_user",
+    "Credential_ApiKey": ".credential",
+    "Credential_Oauth": ".credential",
+    "Credential_Passkey": ".credential",
+    "Credential_Password": ".credential",
+    "Credential_Secret": ".credential",
+    "Credential_SigningKey": ".credential",
+    "Credential_Totp": ".credential",
+    "GetMcpPromptRequest": ".get_mcp_prompt_request",
+    "GetMcpPromptResponse": ".get_mcp_prompt_response",
     "ListCredentialsResponse": ".list_credentials_response",
+    "ListMcpPromptsResponse": ".list_mcp_prompts_response",
+    "ListMcpResourceTemplatesResponse": ".list_mcp_resource_templates_response",
+    "ListMcpResourcesResponse": ".list_mcp_resources_response",
+    "ListMcpToolsResponse": ".list_mcp_tools_response",
+    "McpContent": ".mcp_content",
+    "McpPrompt": ".mcp_prompt",
+    "McpPromptArgument": ".mcp_prompt_argument",
+    "McpPromptMessage": ".mcp_prompt_message",
+    "McpPromptRole": ".mcp_prompt_role",
+    "McpResource": ".mcp_resource",
+    "McpResourceContents": ".mcp_resource_contents",
+    "McpResourceTemplate": ".mcp_resource_template",
+    "McpTool": ".mcp_tool",
+    "OAuthCredential": ".o_auth_credential",
+    "OAuthStatus": ".o_auth_status",
+    "PasskeyCredential": ".passkey_credential",
+    "PasswordCredential": ".password_credential",
     "PasswordUser": ".password_user",
     "ProxyBodyEncoding": ".proxy_body_encoding",
     "ProxyCredentialRequest": ".proxy_credential_request",
@@ -131,6 +190,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "PublicKeyCredentialRequestOptions": ".public_key_credential_request_options",
     "PublicKeyCredentialRpEntity": ".public_key_credential_rp_entity",
     "PublicKeyCredentialUserEntity": ".public_key_credential_user_entity",
+    "ReadMcpResourceRequest": ".read_mcp_resource_request",
+    "ReadMcpResourceResponse": ".read_mcp_resource_response",
     "RegisterPasskeyRequest": ".register_passkey_request",
     "RegisterPasskeyResponse": ".register_passkey_response",
     "RegistrationResponse": ".registration_response",
@@ -142,21 +203,14 @@ _dynamic_imports: typing.Dict[str, str] = {
     "RetrievedPassword": ".retrieved_password",
     "RetrievedSecret": ".retrieved_secret",
     "RetrievedTotp": ".retrieved_totp",
-    "RotateApiKeyCredential": ".rotate_api_key_credential",
     "RotateCredentialRequest": ".rotate_credential_request",
-    "RotateCredentialRequest_ApiKey": ".rotate_credential_request",
-    "RotateCredentialRequest_Password": ".rotate_credential_request",
-    "RotateCredentialRequest_Secret": ".rotate_credential_request",
-    "RotateCredentialRequest_SigningKey": ".rotate_credential_request",
-    "RotateCredentialRequest_Totp": ".rotate_credential_request",
-    "RotatePasswordCredential": ".rotate_password_credential",
-    "RotateSecretCredential": ".rotate_secret_credential",
-    "RotateSigningKeyCredential": ".rotate_signing_key_credential",
-    "RotateTotpCredential": ".rotate_totp_credential",
+    "SecretCredential": ".secret_credential",
     "SignCredentialRequest": ".sign_credential_request",
     "SignCredentialResponse": ".sign_credential_response",
     "SigningAlgorithm": ".signing_algorithm",
+    "SigningKeyCredential": ".signing_key_credential",
     "TotpAlgorithm": ".totp_algorithm",
+    "TotpCredential": ".totp_credential",
     "TotpSettings": ".totp_settings",
     "TotpUser": ".totp_user",
     "UpdateCredentialRequest": ".update_credential_request",
@@ -191,6 +245,7 @@ __all__ = [
     "ApiKeyAuth",
     "ApiKeyAuth_Header",
     "ApiKeyAuth_Query",
+    "ApiKeyCredential",
     "ApiKeyHeaderAuth",
     "ApiKeyQueryAuth",
     "AssertCredentialRequest",
@@ -198,13 +253,18 @@ __all__ = [
     "AuthenticationResponse",
     "AuthenticatorAssertionResponse",
     "AuthenticatorAttestationResponse",
+    "BaseCredential",
+    "CallMcpToolRequest",
+    "CallMcpToolResponse",
     "CreateApiKeyCredential",
     "CreateCredentialRequest",
     "CreateCredentialRequest_ApiKey",
+    "CreateCredentialRequest_Oauth",
     "CreateCredentialRequest_Password",
     "CreateCredentialRequest_Secret",
     "CreateCredentialRequest_SigningKey",
     "CreateCredentialRequest_Totp",
+    "CreateOAuthCredential",
     "CreatePasswordCredential",
     "CreateSecretCredential",
     "CreateSigningKeyCredential",
@@ -220,7 +280,33 @@ __all__ = [
     "CredentialRp",
     "CredentialType",
     "CredentialUser",
+    "Credential_ApiKey",
+    "Credential_Oauth",
+    "Credential_Passkey",
+    "Credential_Password",
+    "Credential_Secret",
+    "Credential_SigningKey",
+    "Credential_Totp",
+    "GetMcpPromptRequest",
+    "GetMcpPromptResponse",
     "ListCredentialsResponse",
+    "ListMcpPromptsResponse",
+    "ListMcpResourceTemplatesResponse",
+    "ListMcpResourcesResponse",
+    "ListMcpToolsResponse",
+    "McpContent",
+    "McpPrompt",
+    "McpPromptArgument",
+    "McpPromptMessage",
+    "McpPromptRole",
+    "McpResource",
+    "McpResourceContents",
+    "McpResourceTemplate",
+    "McpTool",
+    "OAuthCredential",
+    "OAuthStatus",
+    "PasskeyCredential",
+    "PasswordCredential",
     "PasswordUser",
     "ProxyBodyEncoding",
     "ProxyCredentialRequest",
@@ -232,6 +318,8 @@ __all__ = [
     "PublicKeyCredentialRequestOptions",
     "PublicKeyCredentialRpEntity",
     "PublicKeyCredentialUserEntity",
+    "ReadMcpResourceRequest",
+    "ReadMcpResourceResponse",
     "RegisterPasskeyRequest",
     "RegisterPasskeyResponse",
     "RegistrationResponse",
@@ -243,21 +331,14 @@ __all__ = [
     "RetrievedPassword",
     "RetrievedSecret",
     "RetrievedTotp",
-    "RotateApiKeyCredential",
     "RotateCredentialRequest",
-    "RotateCredentialRequest_ApiKey",
-    "RotateCredentialRequest_Password",
-    "RotateCredentialRequest_Secret",
-    "RotateCredentialRequest_SigningKey",
-    "RotateCredentialRequest_Totp",
-    "RotatePasswordCredential",
-    "RotateSecretCredential",
-    "RotateSigningKeyCredential",
-    "RotateTotpCredential",
+    "SecretCredential",
     "SignCredentialRequest",
     "SignCredentialResponse",
     "SigningAlgorithm",
+    "SigningKeyCredential",
     "TotpAlgorithm",
+    "TotpCredential",
     "TotpSettings",
     "TotpUser",
     "UpdateCredentialRequest",

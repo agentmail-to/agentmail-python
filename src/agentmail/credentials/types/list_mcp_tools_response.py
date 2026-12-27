@@ -3,14 +3,18 @@
 import typing
 
 import pydantic
+import typing_extensions
 from ...core.pydantic_utilities import IS_PYDANTIC_V2
+from ...core.serialization import FieldMetadata
 from ...core.unchecked_base_model import UncheckedBaseModel
-from .credential_expires_at import CredentialExpiresAt
+from .mcp_tool import McpTool
 
 
-class RotatePasswordCredential(UncheckedBaseModel):
-    password: typing.Optional[str] = None
-    expires_at: typing.Optional[CredentialExpiresAt] = None
+class ListMcpToolsResponse(UncheckedBaseModel):
+    tools: typing.List[McpTool]
+    next_cursor: typing_extensions.Annotated[
+        typing.Optional[str], FieldMetadata(alias="nextCursor"), pydantic.Field(alias="nextCursor")
+    ] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

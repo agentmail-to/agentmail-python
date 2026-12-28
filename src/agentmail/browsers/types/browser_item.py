@@ -21,6 +21,7 @@ class BrowserItem(UncheckedBaseModel):
     status: BrowserStatus
     stealth: typing.Optional[bool] = None
     proxy: typing.Optional[bool] = None
+    autofill: bool
     created_at: dt.datetime
     expires_at: dt.datetime
     stopped_at: typing.Optional[dt.datetime] = None

@@ -12,6 +12,7 @@ class CreateBrowserRequest(UncheckedBaseModel):
     duration_minutes: typing.Optional[BrowserDurationMinutes] = None
     stealth: typing.Optional[bool] = None
     proxy: typing.Optional[bool] = None
+    autofill: typing.Optional[bool] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

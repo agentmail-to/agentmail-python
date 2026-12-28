@@ -13316,7 +13316,7 @@ Only a message whose verdict is `review` and that is still held can be released;
 Repeating a release with the same reason and the same API key returns the first release; any other repeat
 answers `409`.
 
-Requires the opt-in `agent_armor_release` permission and permission to read the message. An organization
+Requires the `agent_armor_release` permission and permission to read the message. An organization
 admin can also release from the console.
 </dd>
 </dl>

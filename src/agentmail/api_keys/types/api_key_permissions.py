@@ -59,8 +59,7 @@ class ApiKeyPermissions(UncheckedBaseModel):
 
     agent_armor_release: typing.Optional[bool] = pydantic.Field(default=None)
     """
-    Release mail Agent Armor holds for review. Opt-in: no key has it unless it was granted explicitly, even one
-    without a `permissions` object. See [Permissions](/permissions#agent-armor).
+    Release mail Agent Armor holds for review. See [Permissions](/permissions#agent-armor).
     """
 
     label_spam_read: typing.Optional[bool] = pydantic.Field(default=None)

@@ -25,9 +25,9 @@ if typing.TYPE_CHECKING:
         UpdateInboxRequest,
         UpdateMetadata,
     )
+    from .errors import UpdateInboxForbiddenError
     from . import (
         accounts,
-        aliases,
         api_keys,
         browsers,
         calendar,
@@ -43,13 +43,10 @@ if typing.TYPE_CHECKING:
         threads,
         webhooks,
     )
-    from .aliases import AliasForbiddenError, CreateAliasRequest
 _dynamic_imports: typing.Dict[str, str] = {
-    "AliasForbiddenError": ".aliases",
     "AuthorizeInboxRequest": ".types",
     "AuthorizeInboxResponse": ".types",
     "ClientId": ".types",
-    "CreateAliasRequest": ".aliases",
     "CreateInboxRequest": ".types",
     "DeactivateAt": ".types",
     "DisplayName": ".types",
@@ -62,10 +59,10 @@ _dynamic_imports: typing.Dict[str, str] = {
     "Metadata": ".types",
     "MetadataValue": ".types",
     "SearchInboxesResponse": ".types",
+    "UpdateInboxForbiddenError": ".errors",
     "UpdateInboxRequest": ".types",
     "UpdateMetadata": ".types",
     "accounts": ".accounts",
-    "aliases": ".aliases",
     "api_keys": ".api_keys",
     "browsers": ".browsers",
     "calendar": ".calendar",
@@ -105,11 +102,9 @@ def __dir__():
 
 
 __all__ = [
-    "AliasForbiddenError",
     "AuthorizeInboxRequest",
     "AuthorizeInboxResponse",
     "ClientId",
-    "CreateAliasRequest",
     "CreateInboxRequest",
     "DeactivateAt",
     "DisplayName",
@@ -122,10 +117,10 @@ __all__ = [
     "Metadata",
     "MetadataValue",
     "SearchInboxesResponse",
+    "UpdateInboxForbiddenError",
     "UpdateInboxRequest",
     "UpdateMetadata",
     "accounts",
-    "aliases",
     "api_keys",
     "browsers",
     "calendar",

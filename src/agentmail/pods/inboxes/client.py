@@ -263,6 +263,8 @@ class InboxesClient:
         inbox_id: InboxId,
         *,
         email: typing.Optional[Email] = OMIT,
+        add_aliases: typing.Optional[typing.Sequence[str]] = OMIT,
+        remove_aliases: typing.Optional[typing.Sequence[str]] = OMIT,
         display_name: typing.Optional[DisplayName] = OMIT,
         status: typing.Optional[InboxStatus] = OMIT,
         deactivate_at: typing.Optional[DeactivateAt] = OMIT,
@@ -288,6 +290,18 @@ class InboxesClient:
             one of its aliases. Only an organization- or pod-scoped API key can change it; an inbox-scoped
             key gets `403`.
 
+        add_aliases : typing.Optional[typing.Sequence[str]]
+            Addresses to add as aliases, on `agentmail.to` or on a verified domain of yours that receives
+            mail. They cannot contain a `+`. An inbox can have at most 5 aliases, and adding one on
+            `agentmail.to` needs a paid plan. Adding an address the inbox already has changes nothing.
+            Only an organization- or pod-scoped API key can add them; an inbox-scoped key gets `403`.
+
+        remove_aliases : typing.Optional[typing.Sequence[str]]
+            Aliases to remove. Mail sent to them no longer arrives. The main address and the address the
+            inbox was created with cannot be removed. Removing an address the inbox does not have changes
+            nothing. An address cannot be in both `add_aliases` and `remove_aliases`. Only an
+            organization- or pod-scoped API key can remove them; an inbox-scoped key gets `403`.
+
         display_name : typing.Optional[DisplayName]
 
         status : typing.Optional[InboxStatus]
@@ -309,7 +323,8 @@ class InboxesClient:
             single key, send it with a null value. To clear all metadata, send
             `metadata` as null. Sending an empty object is rejected; use null to
             clear. Each update must include at least one of `email`,
-            `display_name`, `status`, `deactivate_at`, `signature`, or `metadata`.
+            `add_aliases`, `remove_aliases`, `display_name`, `status`,
+            `deactivate_at`, `signature`, or `metadata`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -334,6 +349,8 @@ class InboxesClient:
             pod_id,
             inbox_id,
             email=email,
+            add_aliases=add_aliases,
+            remove_aliases=remove_aliases,
             display_name=display_name,
             status=status,
             deactivate_at=deactivate_at,
@@ -652,6 +669,8 @@ class AsyncInboxesClient:
         inbox_id: InboxId,
         *,
         email: typing.Optional[Email] = OMIT,
+        add_aliases: typing.Optional[typing.Sequence[str]] = OMIT,
+        remove_aliases: typing.Optional[typing.Sequence[str]] = OMIT,
         display_name: typing.Optional[DisplayName] = OMIT,
         status: typing.Optional[InboxStatus] = OMIT,
         deactivate_at: typing.Optional[DeactivateAt] = OMIT,
@@ -677,6 +696,18 @@ class AsyncInboxesClient:
             one of its aliases. Only an organization- or pod-scoped API key can change it; an inbox-scoped
             key gets `403`.
 
+        add_aliases : typing.Optional[typing.Sequence[str]]
+            Addresses to add as aliases, on `agentmail.to` or on a verified domain of yours that receives
+            mail. They cannot contain a `+`. An inbox can have at most 5 aliases, and adding one on
+            `agentmail.to` needs a paid plan. Adding an address the inbox already has changes nothing.
+            Only an organization- or pod-scoped API key can add them; an inbox-scoped key gets `403`.
+
+        remove_aliases : typing.Optional[typing.Sequence[str]]
+            Aliases to remove. Mail sent to them no longer arrives. The main address and the address the
+            inbox was created with cannot be removed. Removing an address the inbox does not have changes
+            nothing. An address cannot be in both `add_aliases` and `remove_aliases`. Only an
+            organization- or pod-scoped API key can remove them; an inbox-scoped key gets `403`.
+
         display_name : typing.Optional[DisplayName]
 
         status : typing.Optional[InboxStatus]
@@ -698,7 +729,8 @@ class AsyncInboxesClient:
             single key, send it with a null value. To clear all metadata, send
             `metadata` as null. Sending an empty object is rejected; use null to
             clear. Each update must include at least one of `email`,
-            `display_name`, `status`, `deactivate_at`, `signature`, or `metadata`.
+            `add_aliases`, `remove_aliases`, `display_name`, `status`,
+            `deactivate_at`, `signature`, or `metadata`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -731,6 +763,8 @@ class AsyncInboxesClient:
             pod_id,
             inbox_id,
             email=email,
+            add_aliases=add_aliases,
+            remove_aliases=remove_aliases,
             display_name=display_name,
             status=status,
             deactivate_at=deactivate_at,

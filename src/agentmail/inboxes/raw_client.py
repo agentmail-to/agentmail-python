@@ -23,6 +23,7 @@ from ..types.error_response import ErrorResponse
 from ..types.limit import Limit
 from ..types.page_token import PageToken
 from ..types.validation_error_response import ValidationErrorResponse
+from .errors.update_inbox_forbidden_error import UpdateInboxForbiddenError
 from .types.authorize_inbox_response import AuthorizeInboxResponse
 from .types.create_inbox_request import CreateInboxRequest
 from .types.deactivate_at import DeactivateAt
@@ -309,6 +310,8 @@ class RawInboxesClient:
         inbox_id: InboxId,
         *,
         email: typing.Optional[Email] = OMIT,
+        add_aliases: typing.Optional[typing.Sequence[str]] = OMIT,
+        remove_aliases: typing.Optional[typing.Sequence[str]] = OMIT,
         display_name: typing.Optional[DisplayName] = OMIT,
         status: typing.Optional[InboxStatus] = OMIT,
         deactivate_at: typing.Optional[DeactivateAt] = OMIT,
@@ -326,9 +329,9 @@ class RawInboxesClient:
         `active` to reactivate it. To deactivate it later, set `deactivate_at`.
         See [Deactivating an inbox](/inboxes#deactivating-an-inbox).
 
-        To change the inbox's address, set `email`. An address that is already in use returns `403`
-        with code `resource_taken` or `already_exists`. See
-        [Changing the main address](/inboxes#changing-the-main-address).
+        To change the inbox's address, set `email`. To change the other addresses it receives mail at,
+        use `add_aliases` and `remove_aliases`. If any address is refused, nothing in the request is
+        saved. See [Addresses and aliases](/inboxes#addresses-and-aliases).
 
         Parameters
         ----------
@@ -339,6 +342,18 @@ class RawInboxesClient:
             alias, and `inbox_id` does not change. To switch between addresses the inbox already has, send
             one of its aliases. Only an organization- or pod-scoped API key can change it; an inbox-scoped
             key gets `403`.
+
+        add_aliases : typing.Optional[typing.Sequence[str]]
+            Addresses to add as aliases, on `agentmail.to` or on a verified domain of yours that receives
+            mail. They cannot contain a `+`. An inbox can have at most 5 aliases, and adding one on
+            `agentmail.to` needs a paid plan. Adding an address the inbox already has changes nothing.
+            Only an organization- or pod-scoped API key can add them; an inbox-scoped key gets `403`.
+
+        remove_aliases : typing.Optional[typing.Sequence[str]]
+            Aliases to remove. Mail sent to them no longer arrives. The main address and the address the
+            inbox was created with cannot be removed. Removing an address the inbox does not have changes
+            nothing. An address cannot be in both `add_aliases` and `remove_aliases`. Only an
+            organization- or pod-scoped API key can remove them; an inbox-scoped key gets `403`.
 
         display_name : typing.Optional[DisplayName]
 
@@ -361,7 +376,8 @@ class RawInboxesClient:
             single key, send it with a null value. To clear all metadata, send
             `metadata` as null. Sending an empty object is rejected; use null to
             clear. Each update must include at least one of `email`,
-            `display_name`, `status`, `deactivate_at`, `signature`, or `metadata`.
+            `add_aliases`, `remove_aliases`, `display_name`, `status`,
+            `deactivate_at`, `signature`, or `metadata`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -376,6 +392,8 @@ class RawInboxesClient:
             method="PATCH",
             json={
                 "email": email,
+                "add_aliases": add_aliases,
+                "remove_aliases": remove_aliases,
                 "display_name": display_name,
                 "status": status,
                 "deactivate_at": deactivate_at,
@@ -421,8 +439,30 @@ class RawInboxesClient:
                         ),
                     ),
                 )
+            if _response.status_code == 403:
+                raise UpdateInboxForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        construct_type(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 409:
                 raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        construct_type(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 422:
+                raise UnprocessableError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -867,6 +907,8 @@ class AsyncRawInboxesClient:
         inbox_id: InboxId,
         *,
         email: typing.Optional[Email] = OMIT,
+        add_aliases: typing.Optional[typing.Sequence[str]] = OMIT,
+        remove_aliases: typing.Optional[typing.Sequence[str]] = OMIT,
         display_name: typing.Optional[DisplayName] = OMIT,
         status: typing.Optional[InboxStatus] = OMIT,
         deactivate_at: typing.Optional[DeactivateAt] = OMIT,
@@ -884,9 +926,9 @@ class AsyncRawInboxesClient:
         `active` to reactivate it. To deactivate it later, set `deactivate_at`.
         See [Deactivating an inbox](/inboxes#deactivating-an-inbox).
 
-        To change the inbox's address, set `email`. An address that is already in use returns `403`
-        with code `resource_taken` or `already_exists`. See
-        [Changing the main address](/inboxes#changing-the-main-address).
+        To change the inbox's address, set `email`. To change the other addresses it receives mail at,
+        use `add_aliases` and `remove_aliases`. If any address is refused, nothing in the request is
+        saved. See [Addresses and aliases](/inboxes#addresses-and-aliases).
 
         Parameters
         ----------
@@ -897,6 +939,18 @@ class AsyncRawInboxesClient:
             alias, and `inbox_id` does not change. To switch between addresses the inbox already has, send
             one of its aliases. Only an organization- or pod-scoped API key can change it; an inbox-scoped
             key gets `403`.
+
+        add_aliases : typing.Optional[typing.Sequence[str]]
+            Addresses to add as aliases, on `agentmail.to` or on a verified domain of yours that receives
+            mail. They cannot contain a `+`. An inbox can have at most 5 aliases, and adding one on
+            `agentmail.to` needs a paid plan. Adding an address the inbox already has changes nothing.
+            Only an organization- or pod-scoped API key can add them; an inbox-scoped key gets `403`.
+
+        remove_aliases : typing.Optional[typing.Sequence[str]]
+            Aliases to remove. Mail sent to them no longer arrives. The main address and the address the
+            inbox was created with cannot be removed. Removing an address the inbox does not have changes
+            nothing. An address cannot be in both `add_aliases` and `remove_aliases`. Only an
+            organization- or pod-scoped API key can remove them; an inbox-scoped key gets `403`.
 
         display_name : typing.Optional[DisplayName]
 
@@ -919,7 +973,8 @@ class AsyncRawInboxesClient:
             single key, send it with a null value. To clear all metadata, send
             `metadata` as null. Sending an empty object is rejected; use null to
             clear. Each update must include at least one of `email`,
-            `display_name`, `status`, `deactivate_at`, `signature`, or `metadata`.
+            `add_aliases`, `remove_aliases`, `display_name`, `status`,
+            `deactivate_at`, `signature`, or `metadata`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -934,6 +989,8 @@ class AsyncRawInboxesClient:
             method="PATCH",
             json={
                 "email": email,
+                "add_aliases": add_aliases,
+                "remove_aliases": remove_aliases,
                 "display_name": display_name,
                 "status": status,
                 "deactivate_at": deactivate_at,
@@ -979,8 +1036,30 @@ class AsyncRawInboxesClient:
                         ),
                     ),
                 )
+            if _response.status_code == 403:
+                raise UpdateInboxForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        construct_type(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 409:
                 raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        construct_type(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 422:
+                raise UnprocessableError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,

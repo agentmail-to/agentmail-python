@@ -6,8 +6,8 @@ import typing
 from importlib import import_module
 
 if typing.TYPE_CHECKING:
-    from .alias_forbidden_error import AliasForbiddenError
-_dynamic_imports: typing.Dict[str, str] = {"AliasForbiddenError": ".alias_forbidden_error"}
+    from .update_inbox_forbidden_error import UpdateInboxForbiddenError
+_dynamic_imports: typing.Dict[str, str] = {"UpdateInboxForbiddenError": ".update_inbox_forbidden_error"}
 
 
 def __getattr__(attr_name: str) -> typing.Any:
@@ -31,4 +31,4 @@ def __dir__():
     return sorted(lazy_attrs)
 
 
-__all__ = ["AliasForbiddenError"]
+__all__ = ["UpdateInboxForbiddenError"]

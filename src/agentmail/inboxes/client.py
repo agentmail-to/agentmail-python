@@ -27,7 +27,6 @@ from .types.update_metadata import UpdateMetadata
 
 if typing.TYPE_CHECKING:
     from .accounts.client import AccountsClient, AsyncAccountsClient
-    from .aliases.client import AliasesClient, AsyncAliasesClient
     from .api_keys.client import ApiKeysClient, AsyncApiKeysClient
     from .browsers.client import AsyncBrowsersClient, BrowsersClient
     from .calendar.client import AsyncCalendarClient, CalendarClient
@@ -52,7 +51,6 @@ class InboxesClient:
         self._client_wrapper = client_wrapper
         self._credentials: typing.Optional[CredentialsClient] = None
         self._accounts: typing.Optional[AccountsClient] = None
-        self._aliases: typing.Optional[AliasesClient] = None
         self._api_keys: typing.Optional[ApiKeysClient] = None
         self._browsers: typing.Optional[BrowsersClient] = None
         self._calendar: typing.Optional[CalendarClient] = None
@@ -238,6 +236,8 @@ class InboxesClient:
         inbox_id: InboxId,
         *,
         email: typing.Optional[Email] = OMIT,
+        add_aliases: typing.Optional[typing.Sequence[str]] = OMIT,
+        remove_aliases: typing.Optional[typing.Sequence[str]] = OMIT,
         display_name: typing.Optional[DisplayName] = OMIT,
         status: typing.Optional[InboxStatus] = OMIT,
         deactivate_at: typing.Optional[DeactivateAt] = OMIT,
@@ -255,9 +255,9 @@ class InboxesClient:
         `active` to reactivate it. To deactivate it later, set `deactivate_at`.
         See [Deactivating an inbox](/inboxes#deactivating-an-inbox).
 
-        To change the inbox's address, set `email`. An address that is already in use returns `403`
-        with code `resource_taken` or `already_exists`. See
-        [Changing the main address](/inboxes#changing-the-main-address).
+        To change the inbox's address, set `email`. To change the other addresses it receives mail at,
+        use `add_aliases` and `remove_aliases`. If any address is refused, nothing in the request is
+        saved. See [Addresses and aliases](/inboxes#addresses-and-aliases).
 
         Parameters
         ----------
@@ -268,6 +268,18 @@ class InboxesClient:
             alias, and `inbox_id` does not change. To switch between addresses the inbox already has, send
             one of its aliases. Only an organization- or pod-scoped API key can change it; an inbox-scoped
             key gets `403`.
+
+        add_aliases : typing.Optional[typing.Sequence[str]]
+            Addresses to add as aliases, on `agentmail.to` or on a verified domain of yours that receives
+            mail. They cannot contain a `+`. An inbox can have at most 5 aliases, and adding one on
+            `agentmail.to` needs a paid plan. Adding an address the inbox already has changes nothing.
+            Only an organization- or pod-scoped API key can add them; an inbox-scoped key gets `403`.
+
+        remove_aliases : typing.Optional[typing.Sequence[str]]
+            Aliases to remove. Mail sent to them no longer arrives. The main address and the address the
+            inbox was created with cannot be removed. Removing an address the inbox does not have changes
+            nothing. An address cannot be in both `add_aliases` and `remove_aliases`. Only an
+            organization- or pod-scoped API key can remove them; an inbox-scoped key gets `403`.
 
         display_name : typing.Optional[DisplayName]
 
@@ -290,7 +302,8 @@ class InboxesClient:
             single key, send it with a null value. To clear all metadata, send
             `metadata` as null. Sending an empty object is rejected; use null to
             clear. Each update must include at least one of `email`,
-            `display_name`, `status`, `deactivate_at`, `signature`, or `metadata`.
+            `add_aliases`, `remove_aliases`, `display_name`, `status`,
+            `deactivate_at`, `signature`, or `metadata`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -313,6 +326,8 @@ class InboxesClient:
         _response = self._raw_client.update(
             inbox_id,
             email=email,
+            add_aliases=add_aliases,
+            remove_aliases=remove_aliases,
             display_name=display_name,
             status=status,
             deactivate_at=deactivate_at,
@@ -418,14 +433,6 @@ class InboxesClient:
 
             self._accounts = AccountsClient(client_wrapper=self._client_wrapper)
         return self._accounts
-
-    @property
-    def aliases(self):
-        if self._aliases is None:
-            from .aliases.client import AliasesClient  # noqa: E402
-
-            self._aliases = AliasesClient(client_wrapper=self._client_wrapper)
-        return self._aliases
 
     @property
     def api_keys(self):
@@ -538,7 +545,6 @@ class AsyncInboxesClient:
         self._client_wrapper = client_wrapper
         self._credentials: typing.Optional[AsyncCredentialsClient] = None
         self._accounts: typing.Optional[AsyncAccountsClient] = None
-        self._aliases: typing.Optional[AsyncAliasesClient] = None
         self._api_keys: typing.Optional[AsyncApiKeysClient] = None
         self._browsers: typing.Optional[AsyncBrowsersClient] = None
         self._calendar: typing.Optional[AsyncCalendarClient] = None
@@ -758,6 +764,8 @@ class AsyncInboxesClient:
         inbox_id: InboxId,
         *,
         email: typing.Optional[Email] = OMIT,
+        add_aliases: typing.Optional[typing.Sequence[str]] = OMIT,
+        remove_aliases: typing.Optional[typing.Sequence[str]] = OMIT,
         display_name: typing.Optional[DisplayName] = OMIT,
         status: typing.Optional[InboxStatus] = OMIT,
         deactivate_at: typing.Optional[DeactivateAt] = OMIT,
@@ -775,9 +783,9 @@ class AsyncInboxesClient:
         `active` to reactivate it. To deactivate it later, set `deactivate_at`.
         See [Deactivating an inbox](/inboxes#deactivating-an-inbox).
 
-        To change the inbox's address, set `email`. An address that is already in use returns `403`
-        with code `resource_taken` or `already_exists`. See
-        [Changing the main address](/inboxes#changing-the-main-address).
+        To change the inbox's address, set `email`. To change the other addresses it receives mail at,
+        use `add_aliases` and `remove_aliases`. If any address is refused, nothing in the request is
+        saved. See [Addresses and aliases](/inboxes#addresses-and-aliases).
 
         Parameters
         ----------
@@ -788,6 +796,18 @@ class AsyncInboxesClient:
             alias, and `inbox_id` does not change. To switch between addresses the inbox already has, send
             one of its aliases. Only an organization- or pod-scoped API key can change it; an inbox-scoped
             key gets `403`.
+
+        add_aliases : typing.Optional[typing.Sequence[str]]
+            Addresses to add as aliases, on `agentmail.to` or on a verified domain of yours that receives
+            mail. They cannot contain a `+`. An inbox can have at most 5 aliases, and adding one on
+            `agentmail.to` needs a paid plan. Adding an address the inbox already has changes nothing.
+            Only an organization- or pod-scoped API key can add them; an inbox-scoped key gets `403`.
+
+        remove_aliases : typing.Optional[typing.Sequence[str]]
+            Aliases to remove. Mail sent to them no longer arrives. The main address and the address the
+            inbox was created with cannot be removed. Removing an address the inbox does not have changes
+            nothing. An address cannot be in both `add_aliases` and `remove_aliases`. Only an
+            organization- or pod-scoped API key can remove them; an inbox-scoped key gets `403`.
 
         display_name : typing.Optional[DisplayName]
 
@@ -810,7 +830,8 @@ class AsyncInboxesClient:
             single key, send it with a null value. To clear all metadata, send
             `metadata` as null. Sending an empty object is rejected; use null to
             clear. Each update must include at least one of `email`,
-            `display_name`, `status`, `deactivate_at`, `signature`, or `metadata`.
+            `add_aliases`, `remove_aliases`, `display_name`, `status`,
+            `deactivate_at`, `signature`, or `metadata`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -841,6 +862,8 @@ class AsyncInboxesClient:
         _response = await self._raw_client.update(
             inbox_id,
             email=email,
+            add_aliases=add_aliases,
+            remove_aliases=remove_aliases,
             display_name=display_name,
             status=status,
             deactivate_at=deactivate_at,
@@ -962,14 +985,6 @@ class AsyncInboxesClient:
 
             self._accounts = AsyncAccountsClient(client_wrapper=self._client_wrapper)
         return self._accounts
-
-    @property
-    def aliases(self):
-        if self._aliases is None:
-            from .aliases.client import AsyncAliasesClient  # noqa: E402
-
-            self._aliases = AsyncAliasesClient(client_wrapper=self._client_wrapper)
-        return self._aliases
 
     @property
     def api_keys(self):

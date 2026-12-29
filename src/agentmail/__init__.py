@@ -171,6 +171,7 @@ if typing.TYPE_CHECKING:
         AuditLogEventId,
         AuditLogRequest,
         AuditLogTarget,
+        AuditLogUse,
         ListAuditLogsResponse,
     )
     from .auth import Identity, ScopeType
@@ -549,6 +550,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "AuditLogEventId": ".audit_logs",
     "AuditLogRequest": ".audit_logs",
     "AuditLogTarget": ".audit_logs",
+    "AuditLogUse": ".audit_logs",
     "AuthToken": ".api_keys",
     "BatchGetMessagesMessageIds": ".messages",
     "BatchGetMessagesRequest": ".messages",
@@ -1015,6 +1017,7 @@ __all__ = [
     "AuditLogEventId",
     "AuditLogRequest",
     "AuditLogTarget",
+    "AuditLogUse",
     "AuthToken",
     "BatchGetMessagesMessageIds",
     "BatchGetMessagesRequest",

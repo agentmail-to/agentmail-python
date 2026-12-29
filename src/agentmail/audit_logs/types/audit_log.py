@@ -13,6 +13,7 @@ from .audit_log_error import AuditLogError
 from .audit_log_event_id import AuditLogEventId
 from .audit_log_request import AuditLogRequest
 from .audit_log_target import AuditLogTarget
+from .audit_log_use import AuditLogUse
 
 
 class AuditLog(UncheckedBaseModel):
@@ -34,8 +35,7 @@ class AuditLog(UncheckedBaseModel):
     What happened, as `<resource>.<verb>`, such as `inbox.created`, `api_key.updated`, or
     `domain.deleted`. A resource is `created`, `updated`, or `deleted`; a suspension, a
     rotation, or turning something on or off is `updated`, and `changes` says what changed.
-    Using a stored credential has a verb of its own: `credential.retrieved`,
-    `credential.signed`, `credential.asserted`, or `credential.proxied`. New actions are
+    Using a stored credential is `credential.used`, and `use` says how. New actions are
     added over time, so handle one you don't recognize. See
     [Audit Log](/audit-log#actions) for the current list.
     """
@@ -66,6 +66,7 @@ class AuditLog(UncheckedBaseModel):
     """
 
     error: typing.Optional[AuditLogError] = None
+    use: typing.Optional[AuditLogUse] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

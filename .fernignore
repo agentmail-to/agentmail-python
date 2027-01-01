@@ -8,3 +8,6 @@ tests/utils/test_query_encoding.py
 
 # Generated releases must retain the security checks run by that workflow.
 tests/test_security_requirements.py
+
+# Guard WebSocket routing across generated releases.
+tests/custom/test_websocket_dispatch.py

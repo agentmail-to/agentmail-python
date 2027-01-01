@@ -3,8 +3,8 @@
 import json
 import logging
 import typing
-from json.decoder import JSONDecodeError
 
+import pydantic
 import websockets
 import websockets.sync.connection as websockets_sync_connection
 from ..core.events import EventEmitterMixin, EventType
@@ -59,6 +59,48 @@ WebsocketsSocketClientResponse = typing.Union[
 ]
 
 
+def _literal_tags(annotation: typing.Any) -> typing.Iterator[str]:
+    # MessageReceivedEventType is Union[Literal[...], Any]. Only the declared
+    # literals identify received mail. Any must not match future event types.
+    if typing.get_origin(annotation) is typing.Literal:
+        yield from typing.get_args(annotation)
+    elif typing.get_origin(annotation) is typing.Union:
+        for member in typing.get_args(annotation):
+            yield from _literal_tags(member)
+
+
+def _response_models() -> dict[tuple[str, str], type[WebsocketsSocketClientResponse]]:
+    # Derive routes once from the generated union rather than trying every
+    # Pydantic model for every frame. Control messages only have a type tag.
+    routes = {}
+    for model in typing.get_args(WebsocketsSocketClientResponse):
+        fields = typing.get_type_hints(model)
+        for kind in _literal_tags(fields["type"]):
+            tags = _literal_tags(fields["event_type"]) if kind == "event" else ("",)
+            for tag in tags:
+                routes[kind, tag] = model
+    return routes
+
+
+_RESPONSE_MODELS = _response_models()
+
+
+def _parse_response(data: typing.Any) -> WebsocketsSocketClientResponse:
+    if not isinstance(data, dict):
+        raise ValueError("Expected a WebSocket object")
+    kind = data.get("type")
+    tag = data.get("event_type") if kind == "event" else ""
+    if not isinstance(kind, str) or not isinstance(tag, str) or (kind, tag) not in _RESPONSE_MODELS:
+        raise ValueError("Unknown WebSocket message")
+    model = _RESPONSE_MODELS[kind, tag]
+    try:
+        return model(**data)
+    except pydantic.ValidationError:
+        # Keep Fern's best-effort decoding for schema drift, but never fall
+        # through to an unrelated response class.
+        return construct_type(type_=model, object_=data)
+
+
 class AsyncWebsocketsSocketClient(EventEmitterMixin):
     def __init__(self, *, websocket: WebSocketClientProtocol):
         super().__init__()
@@ -70,7 +112,7 @@ class AsyncWebsocketsSocketClient(EventEmitterMixin):
                 yield message
             else:
                 try:
-                    yield construct_type(type_=WebsocketsSocketClientResponse, object_=json.loads(message))  # type: ignore
+                    yield _parse_response(json.loads(message))
                 except Exception:
                     _logger.warning(
                         "Skipping unknown WebSocket message; update your SDK version to support new message types."
@@ -93,16 +135,18 @@ class AsyncWebsocketsSocketClient(EventEmitterMixin):
                 if isinstance(raw_message, bytes):
                     parsed = raw_message
                 else:
-                    json_data = json.loads(raw_message)
                     try:
-                        parsed = construct_type(type_=WebsocketsSocketClientResponse, object_=json_data)  # type: ignore
+                        parsed = _parse_response(json.loads(raw_message))
+                    except json.JSONDecodeError as exc:
+                        await self._emit_async(EventType.ERROR, exc)
+                        continue
                     except Exception:
                         _logger.warning(
                             "Skipping unknown WebSocket message; update your SDK version to support new message types."
                         )
                         continue
                 await self._emit_async(EventType.MESSAGE, parsed)
-        except (websockets.WebSocketException, JSONDecodeError) as exc:
+        except websockets.WebSocketException as exc:
             await self._emit_async(EventType.ERROR, exc)
         finally:
             await self._emit_async(EventType.CLOSE, None)
@@ -123,9 +167,9 @@ class AsyncWebsocketsSocketClient(EventEmitterMixin):
             return data  # type: ignore
         json_data = json.loads(data)
         try:
-            return construct_type(type_=WebsocketsSocketClientResponse, object_=json_data)  # type: ignore
+            return _parse_response(json_data)
         except Exception:
-            _logger.warning("Skipping unknown WebSocket message; update your SDK version to support new message types.")
+            _logger.warning("Returning raw JSON for an unknown WebSocket message.")
             return json_data  # type: ignore
 
     async def _send(self, data: typing.Any) -> None:
@@ -154,7 +198,7 @@ class WebsocketsSocketClient(EventEmitterMixin):
                 yield message
             else:
                 try:
-                    yield construct_type(type_=WebsocketsSocketClientResponse, object_=json.loads(message))  # type: ignore
+                    yield _parse_response(json.loads(message))
                 except Exception:
                     _logger.warning(
                         "Skipping unknown WebSocket message; update your SDK version to support new message types."
@@ -177,16 +221,18 @@ class WebsocketsSocketClient(EventEmitterMixin):
                 if isinstance(raw_message, bytes):
                     parsed = raw_message
                 else:
-                    json_data = json.loads(raw_message)
                     try:
-                        parsed = construct_type(type_=WebsocketsSocketClientResponse, object_=json_data)  # type: ignore
+                        parsed = _parse_response(json.loads(raw_message))
+                    except json.JSONDecodeError as exc:
+                        self._emit(EventType.ERROR, exc)
+                        continue
                     except Exception:
                         _logger.warning(
                             "Skipping unknown WebSocket message; update your SDK version to support new message types."
                         )
                         continue
                 self._emit(EventType.MESSAGE, parsed)
-        except (websockets.WebSocketException, JSONDecodeError) as exc:
+        except websockets.WebSocketException as exc:
             self._emit(EventType.ERROR, exc)
         finally:
             self._emit(EventType.CLOSE, None)
@@ -207,9 +253,9 @@ class WebsocketsSocketClient(EventEmitterMixin):
             return data  # type: ignore
         json_data = json.loads(data)
         try:
-            return construct_type(type_=WebsocketsSocketClientResponse, object_=json_data)  # type: ignore
+            return _parse_response(json_data)
         except Exception:
-            _logger.warning("Skipping unknown WebSocket message; update your SDK version to support new message types.")
+            _logger.warning("Returning raw JSON for an unknown WebSocket message.")
             return json_data  # type: ignore
 
     def _send(self, data: typing.Any) -> None:

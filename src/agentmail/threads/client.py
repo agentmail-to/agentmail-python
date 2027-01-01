@@ -63,7 +63,7 @@ class ThreadsClient:
     ) -> ListThreadsResponse:
         """
         Lists threads, most recent first. Pass `senders`, `recipients`, or
-        `subject` to filter by substring. Filtered requests are served by
+        `subject` to filter by the start of any word. Filtered requests are served by
         search, which caps `limit` at 100. For relevance-ranked full-text
         search across senders, recipients, subject, and message body, use
         `Search Threads`.
@@ -96,13 +96,13 @@ class ThreadsClient:
         include_trash : typing.Optional[IncludeTrash]
 
         senders : typing.Optional[typing.Sequence[str]]
-            Filter to threads whose senders contain this value (substring match). Repeatable; all values must match.
+            Filter to threads with a sender that has a word starting with this value, ignoring case: `acme` finds `jane@acme.com`. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
 
         recipients : typing.Optional[typing.Sequence[str]]
-            Filter to threads whose recipients contain this value (substring match). Repeatable; all values must match.
+            Filter to threads with a recipient that has a word starting with this value, ignoring case: `acme` finds `jane@acme.com`. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
 
         subject : typing.Optional[typing.Sequence[str]]
-            Filter to threads whose subject contains this value (substring match). Repeatable; all values must match.
+            Filter to threads whose subject has a word starting with this value, ignoring case. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -150,8 +150,9 @@ class ThreadsClient:
     ) -> SearchThreadsResponse:
         """
         Full-text search across threads in the organization, ranked by
-        relevance. The query is matched against senders, recipients, and
-        subject (substring) and the message body (tokenized full text). Spam,
+        relevance. The query is matched against the start of any word in the
+        senders, recipients, and subject, and against whole words in the
+        message body. Spam,
         trash, blocked, and unauthenticated threads are always excluded.
         `limit` cannot exceed 100.
 
@@ -390,7 +391,7 @@ class AsyncThreadsClient:
     ) -> ListThreadsResponse:
         """
         Lists threads, most recent first. Pass `senders`, `recipients`, or
-        `subject` to filter by substring. Filtered requests are served by
+        `subject` to filter by the start of any word. Filtered requests are served by
         search, which caps `limit` at 100. For relevance-ranked full-text
         search across senders, recipients, subject, and message body, use
         `Search Threads`.
@@ -423,13 +424,13 @@ class AsyncThreadsClient:
         include_trash : typing.Optional[IncludeTrash]
 
         senders : typing.Optional[typing.Sequence[str]]
-            Filter to threads whose senders contain this value (substring match). Repeatable; all values must match.
+            Filter to threads with a sender that has a word starting with this value, ignoring case: `acme` finds `jane@acme.com`. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
 
         recipients : typing.Optional[typing.Sequence[str]]
-            Filter to threads whose recipients contain this value (substring match). Repeatable; all values must match.
+            Filter to threads with a recipient that has a word starting with this value, ignoring case: `acme` finds `jane@acme.com`. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
 
         subject : typing.Optional[typing.Sequence[str]]
-            Filter to threads whose subject contains this value (substring match). Repeatable; all values must match.
+            Filter to threads whose subject has a word starting with this value, ignoring case. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -485,8 +486,9 @@ class AsyncThreadsClient:
     ) -> SearchThreadsResponse:
         """
         Full-text search across threads in the organization, ranked by
-        relevance. The query is matched against senders, recipients, and
-        subject (substring) and the message body (tokenized full text). Spam,
+        relevance. The query is matched against the start of any word in the
+        senders, recipients, and subject, and against whole words in the
+        message body. Spam,
         trash, blocked, and unauthenticated threads are always excluded.
         `limit` cannot exceed 100.
 

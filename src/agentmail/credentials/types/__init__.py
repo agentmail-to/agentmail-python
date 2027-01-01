@@ -70,6 +70,8 @@ if typing.TYPE_CHECKING:
     from .mcp_resource_template import McpResourceTemplate
     from .mcp_tool import McpTool
     from .o_auth_credential import OAuthCredential
+    from .o_auth_grant_type import OAuthGrantType
+    from .o_auth_public_key import OAuthPublicKey
     from .o_auth_status import OAuthStatus
     from .passkey_credential import PasskeyCredential
     from .password_credential import PasswordCredential
@@ -176,6 +178,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "McpResourceTemplate": ".mcp_resource_template",
     "McpTool": ".mcp_tool",
     "OAuthCredential": ".o_auth_credential",
+    "OAuthGrantType": ".o_auth_grant_type",
+    "OAuthPublicKey": ".o_auth_public_key",
     "OAuthStatus": ".o_auth_status",
     "PasskeyCredential": ".passkey_credential",
     "PasswordCredential": ".password_credential",
@@ -304,6 +308,8 @@ __all__ = [
     "McpResourceTemplate",
     "McpTool",
     "OAuthCredential",
+    "OAuthGrantType",
+    "OAuthPublicKey",
     "OAuthStatus",
     "PasskeyCredential",
     "PasswordCredential",

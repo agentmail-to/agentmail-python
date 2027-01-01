@@ -477,6 +477,7 @@ class RawCredentialsClient:
         self,
         credential_id: CredentialId,
         *,
+        oauth_client_id: typing.Optional[str] = OMIT,
         origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
         add_origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
         remove_origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
@@ -491,6 +492,8 @@ class RawCredentialsClient:
         Parameters
         ----------
         credential_id : CredentialId
+
+        oauth_client_id : typing.Optional[str]
 
         origins : typing.Optional[typing.Sequence[CredentialOrigin]]
 
@@ -520,6 +523,7 @@ class RawCredentialsClient:
             base_url=self._client_wrapper.get_environment().http,
             method="PATCH",
             json={
+                "oauth_client_id": oauth_client_id,
                 "origins": origins,
                 "add_origins": add_origins,
                 "remove_origins": remove_origins,
@@ -1588,6 +1592,7 @@ class AsyncRawCredentialsClient:
         self,
         credential_id: CredentialId,
         *,
+        oauth_client_id: typing.Optional[str] = OMIT,
         origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
         add_origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
         remove_origins: typing.Optional[typing.Sequence[CredentialOrigin]] = OMIT,
@@ -1602,6 +1607,8 @@ class AsyncRawCredentialsClient:
         Parameters
         ----------
         credential_id : CredentialId
+
+        oauth_client_id : typing.Optional[str]
 
         origins : typing.Optional[typing.Sequence[CredentialOrigin]]
 
@@ -1631,6 +1638,7 @@ class AsyncRawCredentialsClient:
             base_url=self._client_wrapper.get_environment().http,
             method="PATCH",
             json={
+                "oauth_client_id": oauth_client_id,
                 "origins": origins,
                 "add_origins": add_origins,
                 "remove_origins": remove_origins,

@@ -19,6 +19,8 @@ from .credential_origin import CredentialOrigin
 from .credential_public_key import CredentialPublicKey
 from .credential_rp import CredentialRp
 from .credential_user import CredentialUser
+from .o_auth_grant_type import OAuthGrantType
+from .o_auth_public_key import OAuthPublicKey
 from .o_auth_status import OAuthStatus
 from .password_user import PasswordUser
 from .totp_settings import TotpSettings
@@ -185,8 +187,10 @@ class Credential_ApiKey(UncheckedBaseModel):
 
 class Credential_Oauth(UncheckedBaseModel):
     type: typing.Literal["oauth"] = "oauth"
+    grant_type: OAuthGrantType
     resource: str
     status: typing.Optional[OAuthStatus] = None
+    public_key: typing.Optional[OAuthPublicKey] = None
     granted_scopes: typing.Optional[typing.List[str]] = None
     authorization_url: typing.Optional[str] = None
     authorization_expires_at: typing.Optional[dt.datetime] = None

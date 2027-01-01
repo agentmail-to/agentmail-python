@@ -854,7 +854,7 @@ class RawCalendarClient:
         overwrite a response that arrived in the meantime.
 
         - **One-off or series UUID:** changes the event itself. For a series, the change applies to
-          every date that has not been edited individually.
+          every date. A date edited individually keeps the fields that edit changed.
         - **Dated ID (`<uuid>_<slot>`):** changes one date (`mode=single`, the default) or that date
           and every later date (`mode=future`). `all_day`, `timezone` and `recurrence` cannot be sent
           for a dated ID. Including any of these fields returns `400`, even if the value is unchanged.
@@ -2361,7 +2361,7 @@ class AsyncRawCalendarClient:
         overwrite a response that arrived in the meantime.
 
         - **One-off or series UUID:** changes the event itself. For a series, the change applies to
-          every date that has not been edited individually.
+          every date. A date edited individually keeps the fields that edit changed.
         - **Dated ID (`<uuid>_<slot>`):** changes one date (`mode=single`, the default) or that date
           and every later date (`mode=future`). `all_day`, `timezone` and `recurrence` cannot be sent
           for a dated ID. Including any of these fields returns `400`, even if the value is unchanged.

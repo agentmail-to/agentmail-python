@@ -451,6 +451,10 @@ class DraftsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SendMessageResponse:
         """
+        To retry safely without sending a second email, pass an optional `Idempotency-Key` header:
+        1 to 256 characters from `A-Z a-z 0-9 - . _ ~`. Other characters, such as `:` or `@`, are
+        not allowed. See [Idempotent Requests](/idempotency).
+
         **CLI:**
         ```bash
         agentmail inboxes drafts send --inbox-id <inbox_id> --draft-id <draft_id>
@@ -964,6 +968,10 @@ class AsyncDraftsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SendMessageResponse:
         """
+        To retry safely without sending a second email, pass an optional `Idempotency-Key` header:
+        1 to 256 characters from `A-Z a-z 0-9 - . _ ~`. Other characters, such as `:` or `@`, are
+        not allowed. See [Idempotent Requests](/idempotency).
+
         **CLI:**
         ```bash
         agentmail inboxes drafts send --inbox-id <inbox_id> --draft-id <draft_id>

@@ -1124,7 +1124,7 @@ client.inboxes.get(
 
 **CLI:**
 ```bash
-agentmail inboxes create --display-name "My Agent" --username myagent --domain agentmail.to
+agentmail inboxes create --json '{"display_name": "My Agent", "username": "myagent", "domain": "agentmail.to"}'
 ```
 </dd>
 </dl>
@@ -1198,7 +1198,7 @@ client.inboxes.create()
 
 **CLI:**
 ```bash
-agentmail inboxes update --inbox-id <inbox_id> --display-name "Updated Name"
+agentmail inboxes update --inbox-id <inbox_id> --json '{"display_name": "Updated Name"}'
 ```
 
 To deactivate an inbox, set `status` to `deactivated`; set it back to
@@ -1288,7 +1288,7 @@ client.inboxes.update(
 <dl>
 <dd>
 
-Deletion is asynchronous. A `202` means it has started. While it runs, requests for this inbox return `409` `resource_deleting`. Poll `GET /v0/inboxes/{inbox_id}` until it returns `404`, then the address is free. If the inbox still has its own API keys, delete returns `409` `cannot_delete`: revoke those keys first.
+Deletion is asynchronous. A `202` means it has started. While it runs, requests for this inbox return `409` `resource_deleting`. Poll `GET /v0/inboxes/{inbox_id}` until it returns `404`. Your organization can then create the address again. If the inbox still has its own API keys, delete returns `409` `cannot_delete`: revoke those keys first.
 
 **CLI:**
 ```bash
@@ -6310,6 +6310,74 @@ client.browsers.update(
 </dl>
 </details>
 
+<details><summary><code>client.browsers.<a href="src/agentmail/browsers/client.py">execute</a>(...) -> ExecuteBrowserResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.browsers.execute(
+    browser_id="browser_id",
+    code="code",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**browser_id:** `BrowserId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ExecuteBrowserRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## MCP
 <details><summary><code>client.credentials.mcp.<a href="src/agentmail/credentials/mcp/client.py">list_tools</a>(...) -> ListMcpToolsResponse</code></summary>
 <dl>
@@ -9008,6 +9076,83 @@ client.inboxes.browsers.update(
 </dl>
 </details>
 
+<details><summary><code>client.inboxes.browsers.<a href="src/agentmail/inboxes/browsers/client.py">execute</a>(...) -> ExecuteBrowserResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.inboxes.browsers.execute(
+    inbox_id="inbox_id",
+    browser_id="browser_id",
+    code="code",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**inbox_id:** `InboxId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**browser_id:** `BrowserId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ExecuteBrowserRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Inboxes Calendar
 <details><summary><code>client.inboxes.calendar.<a href="src/agentmail/inboxes/calendar/client.py">get</a>(...) -> Calendar</code></summary>
 <dl>
@@ -9676,7 +9821,7 @@ update applies to the event as it is; a change that lands while it runs returns 
 overwrite a response that arrived in the meantime.
 
 - **One-off or series UUID:** changes the event itself. For a series, the change applies to
-  every date that has not been edited individually.
+  every date. A date edited individually keeps the fields that edit changed.
 - **Dated ID (`<uuid>_<slot>`):** changes one date (`mode=single`, the default) or that date
   and every later date (`mode=future`). `all_day`, `timezone` and `recurrence` cannot be sent
   for a dated ID. Including any of these fields returns `400`, even if the value is unchanged.
@@ -11444,6 +11589,10 @@ client.inboxes.drafts.delete(
 <dl>
 <dd>
 
+To retry safely without sending a second email, pass an optional `Idempotency-Key` header:
+1 to 256 characters from `A-Z a-z 0-9 - . _ ~`. Other characters, such as `:` or `@`, are
+not allowed. See [Idempotent Requests](/idempotency).
+
 **CLI:**
 ```bash
 agentmail inboxes drafts send --inbox-id <inbox_id> --draft-id <draft_id>
@@ -12831,7 +12980,7 @@ client.inboxes.lists.delete(
 <dd>
 
 Lists messages in the inbox, most recent first. Pass `from`, `to`, or
-`subject` to filter by substring. Filtered requests are served by
+`subject` to filter by the start of any word. Filtered requests are served by
 search, which caps `limit` at 100. For relevance-ranked full-text
 search across sender, recipients, subject, and message body, use
 `Search Messages`.
@@ -12968,7 +13117,7 @@ client.inboxes.messages.list(
 <dl>
 <dd>
 
-**from:** `typing.Optional[typing.List[str]]` — Filter to messages whose sender contains this value (substring match). Repeatable; all values must match.
+**from:** `typing.Optional[typing.List[str]]` — Filter to messages whose sender has a word starting with this value, ignoring case: `acme` finds `jane@acme.com`. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
     
 </dd>
 </dl>
@@ -12976,7 +13125,7 @@ client.inboxes.messages.list(
 <dl>
 <dd>
 
-**to:** `typing.Optional[typing.List[str]]` — Filter to messages whose recipients (to, cc, or bcc) contain this value (substring match). Repeatable; all values must match.
+**to:** `typing.Optional[typing.List[str]]` — Filter to messages with a recipient (to, cc, or bcc) that has a word starting with this value, ignoring case: `acme` finds `jane@acme.com`. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
     
 </dd>
 </dl>
@@ -12984,7 +13133,7 @@ client.inboxes.messages.list(
 <dl>
 <dd>
 
-**subject:** `typing.Optional[typing.List[str]]` — Filter to messages whose subject contains this value (substring match). Repeatable; all values must match.
+**subject:** `typing.Optional[typing.List[str]]` — Filter to messages whose subject has a word starting with this value, ignoring case. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
     
 </dd>
 </dl>
@@ -13017,8 +13166,8 @@ client.inboxes.messages.list(
 <dd>
 
 Full-text search across messages in the inbox, ranked by relevance. The
-query is matched against the sender, recipients, and subject (substring)
-and the message body (tokenized full text). Spam, trash, blocked, and
+query is matched against the start of any word in the sender, recipients,
+and subject, and against whole words in the message body. Spam, trash, blocked, and
 unauthenticated messages are always excluded. `limit` cannot exceed 100.
 </dd>
 </dl>
@@ -13954,6 +14103,10 @@ client.inboxes.messages.delete(
 <dl>
 <dd>
 
+To retry safely without sending a second email, pass an optional `Idempotency-Key` header:
+1 to 256 characters from `A-Z a-z 0-9 - . _ ~`. Other characters, such as `:` or `@`, are
+not allowed. See [Idempotent Requests](/idempotency).
+
 **CLI:**
 ```bash
 agentmail inboxes messages send --inbox-id <inbox_id> --to recipient@example.com --subject "Hello" --text "Body"
@@ -14037,6 +14190,10 @@ client.inboxes.messages.send(
 
 <dl>
 <dd>
+
+To retry safely without sending a second email, pass an optional `Idempotency-Key` header:
+1 to 256 characters from `A-Z a-z 0-9 - . _ ~`. Other characters, such as `:` or `@`, are
+not allowed. See [Idempotent Requests](/idempotency).
 
 **CLI:**
 ```bash
@@ -14131,6 +14288,10 @@ client.inboxes.messages.reply(
 <dl>
 <dd>
 
+To retry safely without sending a second email, pass an optional `Idempotency-Key` header:
+1 to 256 characters from `A-Z a-z 0-9 - . _ ~`. Other characters, such as `:` or `@`, are
+not allowed. See [Idempotent Requests](/idempotency).
+
 **CLI:**
 ```bash
 agentmail inboxes messages reply-all --inbox-id <inbox_id> --message-id <message_id> --text "Reply text"
@@ -14223,6 +14384,10 @@ client.inboxes.messages.reply_all(
 
 <dl>
 <dd>
+
+To retry safely without sending a second email, pass an optional `Idempotency-Key` header:
+1 to 256 characters from `A-Z a-z 0-9 - . _ ~`. Other characters, such as `:` or `@`, are
+not allowed. See [Idempotent Requests](/idempotency).
 
 **CLI:**
 ```bash
@@ -14981,8 +15146,8 @@ client.inboxes.smart_labels.delete(
 <dd>
 
 Lists threads in the inbox, most recent first. Pass `senders`,
-`recipients`, or `subject` to filter by substring. Filtered requests are
-served by search, which caps `limit` at 100. For relevance-ranked
+`recipients`, or `subject` to filter by the start of any word. Filtered
+requests are served by search, which caps `limit` at 100. For relevance-ranked
 full-text search, use `Search Threads`.
 
 **CLI:**
@@ -15117,7 +15282,7 @@ client.inboxes.threads.list(
 <dl>
 <dd>
 
-**senders:** `typing.Optional[typing.List[str]]` — Filter to threads whose senders contain this value (substring match). Repeatable; all values must match.
+**senders:** `typing.Optional[typing.List[str]]` — Filter to threads with a sender that has a word starting with this value, ignoring case: `acme` finds `jane@acme.com`. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
     
 </dd>
 </dl>
@@ -15125,7 +15290,7 @@ client.inboxes.threads.list(
 <dl>
 <dd>
 
-**recipients:** `typing.Optional[typing.List[str]]` — Filter to threads whose recipients contain this value (substring match). Repeatable; all values must match.
+**recipients:** `typing.Optional[typing.List[str]]` — Filter to threads with a recipient that has a word starting with this value, ignoring case: `acme` finds `jane@acme.com`. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
     
 </dd>
 </dl>
@@ -15133,7 +15298,7 @@ client.inboxes.threads.list(
 <dl>
 <dd>
 
-**subject:** `typing.Optional[typing.List[str]]` — Filter to threads whose subject contains this value (substring match). Repeatable; all values must match.
+**subject:** `typing.Optional[typing.List[str]]` — Filter to threads whose subject has a word starting with this value, ignoring case. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
     
 </dd>
 </dl>
@@ -15166,8 +15331,8 @@ client.inboxes.threads.list(
 <dd>
 
 Full-text search across threads in the inbox, ranked by relevance. The
-query is matched against senders, recipients, and subject (substring)
-and the message body (tokenized full text). Spam, trash, blocked, and
+query is matched against the start of any word in the senders, recipients,
+and subject, and against whole words in the message body. Spam, trash, blocked, and
 unauthenticated threads are always excluded. `limit` cannot exceed 100.
 </dd>
 </dl>
@@ -18854,6 +19019,83 @@ client.pods.browsers.update(
 </dl>
 </details>
 
+<details><summary><code>client.pods.browsers.<a href="src/agentmail/pods/browsers/client.py">execute</a>(...) -> ExecuteBrowserResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from agentmail import AgentMail
+from agentmail.environment import AgentMailEnvironment
+
+client = AgentMail(
+    api_key="<token>",
+    environment=AgentMailEnvironment.PROD,
+)
+
+client.pods.browsers.execute(
+    pod_id="pod_id",
+    browser_id="browser_id",
+    code="code",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**pod_id:** `PodId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**browser_id:** `BrowserId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ExecuteBrowserRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## MCP
 <details><summary><code>client.pods.credentials.mcp.<a href="src/agentmail/pods/credentials/mcp/client.py">list_tools</a>(...) -> ListMcpToolsResponse</code></summary>
 <dl>
@@ -20968,7 +21210,7 @@ client.pods.inboxes.get(
 
 **CLI:**
 ```bash
-agentmail pods inboxes create --pod-id <pod_id> --username myagent --domain example.com
+agentmail pods inboxes create --pod-id <pod_id> --json '{"username": "myagent", "domain": "example.com"}'
 ```
 </dd>
 </dl>
@@ -21052,7 +21294,7 @@ client.pods.inboxes.create(
 
 **CLI:**
 ```bash
-agentmail pods inboxes update --pod-id <pod_id> --inbox-id <inbox_id>
+agentmail pods inboxes update --pod-id <pod_id> --inbox-id <inbox_id> --json '{"display_name": "Updated Name"}'
 ```
 </dd>
 </dl>
@@ -21143,7 +21385,7 @@ client.pods.inboxes.update(
 <dl>
 <dd>
 
-Deletion is asynchronous. A `202` means it has started. While it runs, requests for this inbox return `409` `resource_deleting`. Poll `GET /v0/pods/{pod_id}/inboxes/{inbox_id}` until it returns `404`, then the address is free. If the inbox still has its own API keys, delete returns `409` `cannot_delete`: revoke those keys first.
+Deletion is asynchronous. A `202` means it has started. While it runs, requests for this inbox return `409` `resource_deleting`. Poll `GET /v0/pods/{pod_id}/inboxes/{inbox_id}` until it returns `404`. Your organization can then create the address again. If the inbox still has its own API keys, delete returns `409` `cannot_delete`: revoke those keys first.
 
 **CLI:**
 ```bash
@@ -22314,8 +22556,8 @@ client.pods.smart_labels.delete(
 <dd>
 
 Lists threads in the pod, most recent first. Pass `senders`,
-`recipients`, or `subject` to filter by substring. Filtered requests are
-served by search, which caps `limit` at 100. For relevance-ranked
+`recipients`, or `subject` to filter by the start of any word. Filtered
+requests are served by search, which caps `limit` at 100. For relevance-ranked
 full-text search, use `Search Threads`.
 
 **CLI:**
@@ -22450,7 +22692,7 @@ client.pods.threads.list(
 <dl>
 <dd>
 
-**senders:** `typing.Optional[typing.List[str]]` — Filter to threads whose senders contain this value (substring match). Repeatable; all values must match.
+**senders:** `typing.Optional[typing.List[str]]` — Filter to threads with a sender that has a word starting with this value, ignoring case: `acme` finds `jane@acme.com`. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
     
 </dd>
 </dl>
@@ -22458,7 +22700,7 @@ client.pods.threads.list(
 <dl>
 <dd>
 
-**recipients:** `typing.Optional[typing.List[str]]` — Filter to threads whose recipients contain this value (substring match). Repeatable; all values must match.
+**recipients:** `typing.Optional[typing.List[str]]` — Filter to threads with a recipient that has a word starting with this value, ignoring case: `acme` finds `jane@acme.com`. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
     
 </dd>
 </dl>
@@ -22466,7 +22708,7 @@ client.pods.threads.list(
 <dl>
 <dd>
 
-**subject:** `typing.Optional[typing.List[str]]` — Filter to threads whose subject contains this value (substring match). Repeatable; all values must match.
+**subject:** `typing.Optional[typing.List[str]]` — Filter to threads whose subject has a word starting with this value, ignoring case. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
     
 </dd>
 </dl>
@@ -22499,8 +22741,8 @@ client.pods.threads.list(
 <dd>
 
 Full-text search across threads in the pod, ranked by relevance. The
-query is matched against senders, recipients, and subject (substring)
-and the message body (tokenized full text). Spam, trash, blocked, and
+query is matched against the start of any word in the senders, recipients,
+and subject, and against whole words in the message body. Spam, trash, blocked, and
 unauthenticated threads are always excluded. `limit` cannot exceed 100.
 </dd>
 </dl>
@@ -24411,7 +24653,7 @@ client.smart_labels.delete()
 <dd>
 
 Lists threads, most recent first. Pass `senders`, `recipients`, or
-`subject` to filter by substring. Filtered requests are served by
+`subject` to filter by the start of any word. Filtered requests are served by
 search, which caps `limit` at 100. For relevance-ranked full-text
 search across senders, recipients, subject, and message body, use
 `Search Threads`.
@@ -24538,7 +24780,7 @@ client.threads.list()
 <dl>
 <dd>
 
-**senders:** `typing.Optional[typing.List[str]]` — Filter to threads whose senders contain this value (substring match). Repeatable; all values must match.
+**senders:** `typing.Optional[typing.List[str]]` — Filter to threads with a sender that has a word starting with this value, ignoring case: `acme` finds `jane@acme.com`. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
     
 </dd>
 </dl>
@@ -24546,7 +24788,7 @@ client.threads.list()
 <dl>
 <dd>
 
-**recipients:** `typing.Optional[typing.List[str]]` — Filter to threads whose recipients contain this value (substring match). Repeatable; all values must match.
+**recipients:** `typing.Optional[typing.List[str]]` — Filter to threads with a recipient that has a word starting with this value, ignoring case: `acme` finds `jane@acme.com`. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
     
 </dd>
 </dl>
@@ -24554,7 +24796,7 @@ client.threads.list()
 <dl>
 <dd>
 
-**subject:** `typing.Optional[typing.List[str]]` — Filter to threads whose subject contains this value (substring match). Repeatable; all values must match.
+**subject:** `typing.Optional[typing.List[str]]` — Filter to threads whose subject has a word starting with this value, ignoring case. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
     
 </dd>
 </dl>
@@ -24587,8 +24829,9 @@ client.threads.list()
 <dd>
 
 Full-text search across threads in the organization, ranked by
-relevance. The query is matched against senders, recipients, and
-subject (substring) and the message body (tokenized full text). Spam,
+relevance. The query is matched against the start of any word in the
+senders, recipients, and subject, and against whole words in the
+message body. Spam,
 trash, blocked, and unauthenticated threads are always excluded.
 `limit` cannot exceed 100.
 </dd>

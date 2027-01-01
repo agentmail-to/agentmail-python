@@ -8,11 +8,13 @@ from ...core.unchecked_base_model import UncheckedBaseModel
 from .credential_expires_at import CredentialExpiresAt
 from .credential_key import CredentialKey
 from .credential_name import CredentialName
+from .o_auth_grant_type import OAuthGrantType
 
 
 class CreateOAuthCredential(UncheckedBaseModel):
     name: typing.Optional[CredentialName] = None
     key: typing.Optional[CredentialKey] = None
+    grant_type: typing.Optional[OAuthGrantType] = None
     resource: str
     scopes: typing.Optional[typing.List[str]] = None
     expires_at: typing.Optional[CredentialExpiresAt] = None

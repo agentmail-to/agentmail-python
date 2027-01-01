@@ -9,7 +9,10 @@ from ...core.unchecked_base_model import UncheckedBaseModel
 
 class ApiKeyPermissions(UncheckedBaseModel):
     """
-    Granular permissions for the API key. When ommitted all permissions are granted. Otherwise, only permissions set to true are granted.
+    Granular permissions for the API key. A key created without them gets every permission of
+    the key that creates it. A key created with them gets only the ones set to `true`. When you
+    update a key that has them, leaving one out doesn't revoke it: set it to `false`. When you
+    update a key that has none, it keeps only the ones you set to `true`.
     """
 
     inbox_read: typing.Optional[bool] = pydantic.Field(default=None)
@@ -195,7 +198,10 @@ class ApiKeyPermissions(UncheckedBaseModel):
     app_connect: typing.Optional[bool] = pydantic.Field(default=None)
     """
     Sign in to apps as an inbox: connect an app, authorize an inbox, and mint the
-    sign-in keys. Omitted on a new bearer key means false, whatever else the key holds.
+    sign-in keys. A bearer key created with a `permissions` object that leaves this out
+    doesn't get it, whatever else the key holds. A public key registered without it takes the
+    registering key's value. Leaving it out of an update doesn't revoke it: send
+    `app_connect: false`.
     """
 
     app_share_owner: typing.Optional[bool] = pydantic.Field(default=None)

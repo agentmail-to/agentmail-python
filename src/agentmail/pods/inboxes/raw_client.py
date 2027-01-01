@@ -278,7 +278,7 @@ class RawInboxesClient:
         """
         **CLI:**
         ```bash
-        agentmail pods inboxes create --pod-id <pod_id> --username myagent --domain example.com
+        agentmail pods inboxes create --pod-id <pod_id> --json '{"username": "myagent", "domain": "example.com"}'
         ```
 
         Parameters
@@ -396,7 +396,7 @@ class RawInboxesClient:
         """
         **CLI:**
         ```bash
-        agentmail pods inboxes update --pod-id <pod_id> --inbox-id <inbox_id>
+        agentmail pods inboxes update --pod-id <pod_id> --inbox-id <inbox_id> --json '{"display_name": "Updated Name"}'
         ```
 
         Parameters
@@ -542,7 +542,7 @@ class RawInboxesClient:
         self, pod_id: PodId, inbox_id: InboxId, *, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[None]:
         """
-        Deletion is asynchronous. A `202` means it has started. While it runs, requests for this inbox return `409` `resource_deleting`. Poll `GET /v0/pods/{pod_id}/inboxes/{inbox_id}` until it returns `404`, then the address is free. If the inbox still has its own API keys, delete returns `409` `cannot_delete`: revoke those keys first.
+        Deletion is asynchronous. A `202` means it has started. While it runs, requests for this inbox return `409` `resource_deleting`. Poll `GET /v0/pods/{pod_id}/inboxes/{inbox_id}` until it returns `404`. Your organization can then create the address again. If the inbox still has its own API keys, delete returns `409` `cannot_delete`: revoke those keys first.
 
         **CLI:**
         ```bash
@@ -841,7 +841,7 @@ class AsyncRawInboxesClient:
         """
         **CLI:**
         ```bash
-        agentmail pods inboxes create --pod-id <pod_id> --username myagent --domain example.com
+        agentmail pods inboxes create --pod-id <pod_id> --json '{"username": "myagent", "domain": "example.com"}'
         ```
 
         Parameters
@@ -959,7 +959,7 @@ class AsyncRawInboxesClient:
         """
         **CLI:**
         ```bash
-        agentmail pods inboxes update --pod-id <pod_id> --inbox-id <inbox_id>
+        agentmail pods inboxes update --pod-id <pod_id> --inbox-id <inbox_id> --json '{"display_name": "Updated Name"}'
         ```
 
         Parameters
@@ -1105,7 +1105,7 @@ class AsyncRawInboxesClient:
         self, pod_id: PodId, inbox_id: InboxId, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[None]:
         """
-        Deletion is asynchronous. A `202` means it has started. While it runs, requests for this inbox return `409` `resource_deleting`. Poll `GET /v0/pods/{pod_id}/inboxes/{inbox_id}` until it returns `404`, then the address is free. If the inbox still has its own API keys, delete returns `409` `cannot_delete`: revoke those keys first.
+        Deletion is asynchronous. A `202` means it has started. While it runs, requests for this inbox return `409` `resource_deleting`. Poll `GET /v0/pods/{pod_id}/inboxes/{inbox_id}` until it returns `404`. Your organization can then create the address again. If the inbox still has its own API keys, delete returns `409` `cannot_delete`: revoke those keys first.
 
         **CLI:**
         ```bash

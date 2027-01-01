@@ -13,6 +13,8 @@ from .types.browser_id import BrowserId
 from .types.browser_item import BrowserItem
 from .types.browser_status import BrowserStatus
 from .types.create_browser_request import CreateBrowserRequest
+from .types.execute_browser_response import ExecuteBrowserResponse
+from .types.execute_browser_timeout_ms import ExecuteBrowserTimeoutMs
 from .types.list_browsers_response import ListBrowsersResponse
 from .types.update_browser_status import UpdateBrowserStatus
 
@@ -167,6 +169,50 @@ class BrowsersClient:
         )
         """
         _response = self._raw_client.update(browser_id, status=status, request_options=request_options)
+        return _response.data
+
+    def execute(
+        self,
+        browser_id: BrowserId,
+        *,
+        code: str,
+        timeout_ms: typing.Optional[ExecuteBrowserTimeoutMs] = OMIT,
+        reset: typing.Optional[bool] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ExecuteBrowserResponse:
+        """
+        Parameters
+        ----------
+        browser_id : BrowserId
+
+        code : str
+
+        timeout_ms : typing.Optional[ExecuteBrowserTimeoutMs]
+
+        reset : typing.Optional[bool]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ExecuteBrowserResponse
+
+        Examples
+        --------
+        from agentmail import AgentMail
+
+        client = AgentMail(
+            api_key="YOUR_API_KEY",
+        )
+        client.browsers.execute(
+            browser_id="browser_id",
+            code="code",
+        )
+        """
+        _response = self._raw_client.execute(
+            browser_id, code=code, timeout_ms=timeout_ms, reset=reset, request_options=request_options
+        )
         return _response.data
 
 
@@ -349,4 +395,56 @@ class AsyncBrowsersClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.update(browser_id, status=status, request_options=request_options)
+        return _response.data
+
+    async def execute(
+        self,
+        browser_id: BrowserId,
+        *,
+        code: str,
+        timeout_ms: typing.Optional[ExecuteBrowserTimeoutMs] = OMIT,
+        reset: typing.Optional[bool] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ExecuteBrowserResponse:
+        """
+        Parameters
+        ----------
+        browser_id : BrowserId
+
+        code : str
+
+        timeout_ms : typing.Optional[ExecuteBrowserTimeoutMs]
+
+        reset : typing.Optional[bool]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ExecuteBrowserResponse
+
+        Examples
+        --------
+        import asyncio
+
+        from agentmail import AsyncAgentMail
+
+        client = AsyncAgentMail(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.browsers.execute(
+                browser_id="browser_id",
+                code="code",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.execute(
+            browser_id, code=code, timeout_ms=timeout_ms, reset=reset, request_options=request_options
+        )
         return _response.data

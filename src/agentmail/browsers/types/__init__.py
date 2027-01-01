@@ -12,6 +12,11 @@ if typing.TYPE_CHECKING:
     from .browser_item import BrowserItem
     from .browser_status import BrowserStatus
     from .create_browser_request import CreateBrowserRequest
+    from .execute_browser_error import ExecuteBrowserError
+    from .execute_browser_log import ExecuteBrowserLog
+    from .execute_browser_request import ExecuteBrowserRequest
+    from .execute_browser_response import ExecuteBrowserResponse
+    from .execute_browser_timeout_ms import ExecuteBrowserTimeoutMs
     from .list_browsers_response import ListBrowsersResponse
     from .update_browser_request import UpdateBrowserRequest
     from .update_browser_status import UpdateBrowserStatus
@@ -22,6 +27,11 @@ _dynamic_imports: typing.Dict[str, str] = {
     "BrowserItem": ".browser_item",
     "BrowserStatus": ".browser_status",
     "CreateBrowserRequest": ".create_browser_request",
+    "ExecuteBrowserError": ".execute_browser_error",
+    "ExecuteBrowserLog": ".execute_browser_log",
+    "ExecuteBrowserRequest": ".execute_browser_request",
+    "ExecuteBrowserResponse": ".execute_browser_response",
+    "ExecuteBrowserTimeoutMs": ".execute_browser_timeout_ms",
     "ListBrowsersResponse": ".list_browsers_response",
     "UpdateBrowserRequest": ".update_browser_request",
     "UpdateBrowserStatus": ".update_browser_status",
@@ -56,6 +66,11 @@ __all__ = [
     "BrowserItem",
     "BrowserStatus",
     "CreateBrowserRequest",
+    "ExecuteBrowserError",
+    "ExecuteBrowserLog",
+    "ExecuteBrowserRequest",
+    "ExecuteBrowserResponse",
+    "ExecuteBrowserTimeoutMs",
     "ListBrowsersResponse",
     "UpdateBrowserRequest",
     "UpdateBrowserStatus",

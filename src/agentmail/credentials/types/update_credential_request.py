@@ -14,6 +14,7 @@ from .update_credential_user import UpdateCredentialUser
 
 
 class UpdateCredentialRequest(UncheckedBaseModel):
+    oauth_client_id: typing.Optional[str] = None
     origins: typing.Optional[typing.List[CredentialOrigin]] = None
     add_origins: typing.Optional[typing.List[CredentialOrigin]] = None
     remove_origins: typing.Optional[typing.List[CredentialOrigin]] = None

@@ -6,12 +6,16 @@ import typing
 import pydantic
 from ...core.pydantic_utilities import IS_PYDANTIC_V2
 from .base_credential import BaseCredential
+from .o_auth_grant_type import OAuthGrantType
+from .o_auth_public_key import OAuthPublicKey
 from .o_auth_status import OAuthStatus
 
 
 class OAuthCredential(BaseCredential):
+    grant_type: OAuthGrantType
     resource: str
     status: typing.Optional[OAuthStatus] = None
+    public_key: typing.Optional[OAuthPublicKey] = None
     granted_scopes: typing.Optional[typing.List[str]] = None
     authorization_url: typing.Optional[str] = None
     authorization_expires_at: typing.Optional[dt.datetime] = None

@@ -6,8 +6,16 @@ import typing
 from importlib import import_module
 
 if typing.TYPE_CHECKING:
+    from .browser_bad_gateway_error import BrowserBadGatewayError
+    from .browser_busy_error import BrowserBusyError
     from .browser_forbidden_error import BrowserForbiddenError
-_dynamic_imports: typing.Dict[str, str] = {"BrowserForbiddenError": ".browser_forbidden_error"}
+    from .browser_unavailable_error import BrowserUnavailableError
+_dynamic_imports: typing.Dict[str, str] = {
+    "BrowserBadGatewayError": ".browser_bad_gateway_error",
+    "BrowserBusyError": ".browser_busy_error",
+    "BrowserForbiddenError": ".browser_forbidden_error",
+    "BrowserUnavailableError": ".browser_unavailable_error",
+}
 
 
 def __getattr__(attr_name: str) -> typing.Any:
@@ -31,4 +39,4 @@ def __dir__():
     return sorted(lazy_attrs)
 
 
-__all__ = ["BrowserForbiddenError"]
+__all__ = ["BrowserBadGatewayError", "BrowserBusyError", "BrowserForbiddenError", "BrowserUnavailableError"]

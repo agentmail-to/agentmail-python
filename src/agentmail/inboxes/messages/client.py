@@ -87,7 +87,7 @@ class MessagesClient:
     ) -> ListMessagesResponse:
         """
         Lists messages in the inbox, most recent first. Pass `from`, `to`, or
-        `subject` to filter by substring. Filtered requests are served by
+        `subject` to filter by the start of any word. Filtered requests are served by
         search, which caps `limit` at 100. For relevance-ranked full-text
         search across sender, recipients, subject, and message body, use
         `Search Messages`.
@@ -122,13 +122,13 @@ class MessagesClient:
         include_trash : typing.Optional[IncludeTrash]
 
         from_ : typing.Optional[typing.Sequence[str]]
-            Filter to messages whose sender contains this value (substring match). Repeatable; all values must match.
+            Filter to messages whose sender has a word starting with this value, ignoring case: `acme` finds `jane@acme.com`. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
 
         to : typing.Optional[typing.Sequence[str]]
-            Filter to messages whose recipients (to, cc, or bcc) contain this value (substring match). Repeatable; all values must match.
+            Filter to messages with a recipient (to, cc, or bcc) that has a word starting with this value, ignoring case: `acme` finds `jane@acme.com`. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
 
         subject : typing.Optional[typing.Sequence[str]]
-            Filter to messages whose subject contains this value (substring match). Repeatable; all values must match.
+            Filter to messages whose subject has a word starting with this value, ignoring case. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -180,8 +180,8 @@ class MessagesClient:
     ) -> SearchMessagesResponse:
         """
         Full-text search across messages in the inbox, ranked by relevance. The
-        query is matched against the sender, recipients, and subject (substring)
-        and the message body (tokenized full text). Spam, trash, blocked, and
+        query is matched against the start of any word in the sender, recipients,
+        and subject, and against whole words in the message body. Spam, trash, blocked, and
         unauthenticated messages are always excluded. `limit` cannot exceed 100.
 
         Parameters
@@ -666,6 +666,10 @@ class MessagesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SendMessageResponse:
         """
+        To retry safely without sending a second email, pass an optional `Idempotency-Key` header:
+        1 to 256 characters from `A-Z a-z 0-9 - . _ ~`. Other characters, such as `:` or `@`, are
+        not allowed. See [Idempotent Requests](/idempotency).
+
         **CLI:**
         ```bash
         agentmail inboxes messages send --inbox-id <inbox_id> --to recipient@example.com --subject "Hello" --text "Body"
@@ -756,6 +760,10 @@ class MessagesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SendMessageResponse:
         """
+        To retry safely without sending a second email, pass an optional `Idempotency-Key` header:
+        1 to 256 characters from `A-Z a-z 0-9 - . _ ~`. Other characters, such as `:` or `@`, are
+        not allowed. See [Idempotent Requests](/idempotency).
+
         **CLI:**
         ```bash
         agentmail inboxes messages reply --inbox-id <inbox_id> --message-id <message_id> --text "Reply text"
@@ -846,6 +854,10 @@ class MessagesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SendMessageResponse:
         """
+        To retry safely without sending a second email, pass an optional `Idempotency-Key` header:
+        1 to 256 characters from `A-Z a-z 0-9 - . _ ~`. Other characters, such as `:` or `@`, are
+        not allowed. See [Idempotent Requests](/idempotency).
+
         **CLI:**
         ```bash
         agentmail inboxes messages reply-all --inbox-id <inbox_id> --message-id <message_id> --text "Reply text"
@@ -928,6 +940,10 @@ class MessagesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SendMessageResponse:
         """
+        To retry safely without sending a second email, pass an optional `Idempotency-Key` header:
+        1 to 256 characters from `A-Z a-z 0-9 - . _ ~`. Other characters, such as `:` or `@`, are
+        not allowed. See [Idempotent Requests](/idempotency).
+
         **CLI:**
         ```bash
         agentmail inboxes messages forward --inbox-id <inbox_id> --message-id <message_id> --to recipient@example.com
@@ -1039,7 +1055,7 @@ class AsyncMessagesClient:
     ) -> ListMessagesResponse:
         """
         Lists messages in the inbox, most recent first. Pass `from`, `to`, or
-        `subject` to filter by substring. Filtered requests are served by
+        `subject` to filter by the start of any word. Filtered requests are served by
         search, which caps `limit` at 100. For relevance-ranked full-text
         search across sender, recipients, subject, and message body, use
         `Search Messages`.
@@ -1074,13 +1090,13 @@ class AsyncMessagesClient:
         include_trash : typing.Optional[IncludeTrash]
 
         from_ : typing.Optional[typing.Sequence[str]]
-            Filter to messages whose sender contains this value (substring match). Repeatable; all values must match.
+            Filter to messages whose sender has a word starting with this value, ignoring case: `acme` finds `jane@acme.com`. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
 
         to : typing.Optional[typing.Sequence[str]]
-            Filter to messages whose recipients (to, cc, or bcc) contain this value (substring match). Repeatable; all values must match.
+            Filter to messages with a recipient (to, cc, or bcc) that has a word starting with this value, ignoring case: `acme` finds `jane@acme.com`. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
 
         subject : typing.Optional[typing.Sequence[str]]
-            Filter to messages whose subject contains this value (substring match). Repeatable; all values must match.
+            Filter to messages whose subject has a word starting with this value, ignoring case. Every word you pass needs 2 to 24 characters. Repeatable; all values must match.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1140,8 +1156,8 @@ class AsyncMessagesClient:
     ) -> SearchMessagesResponse:
         """
         Full-text search across messages in the inbox, ranked by relevance. The
-        query is matched against the sender, recipients, and subject (substring)
-        and the message body (tokenized full text). Spam, trash, blocked, and
+        query is matched against the start of any word in the sender, recipients,
+        and subject, and against whole words in the message body. Spam, trash, blocked, and
         unauthenticated messages are always excluded. `limit` cannot exceed 100.
 
         Parameters
@@ -1706,6 +1722,10 @@ class AsyncMessagesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SendMessageResponse:
         """
+        To retry safely without sending a second email, pass an optional `Idempotency-Key` header:
+        1 to 256 characters from `A-Z a-z 0-9 - . _ ~`. Other characters, such as `:` or `@`, are
+        not allowed. See [Idempotent Requests](/idempotency).
+
         **CLI:**
         ```bash
         agentmail inboxes messages send --inbox-id <inbox_id> --to recipient@example.com --subject "Hello" --text "Body"
@@ -1804,6 +1824,10 @@ class AsyncMessagesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SendMessageResponse:
         """
+        To retry safely without sending a second email, pass an optional `Idempotency-Key` header:
+        1 to 256 characters from `A-Z a-z 0-9 - . _ ~`. Other characters, such as `:` or `@`, are
+        not allowed. See [Idempotent Requests](/idempotency).
+
         **CLI:**
         ```bash
         agentmail inboxes messages reply --inbox-id <inbox_id> --message-id <message_id> --text "Reply text"
@@ -1902,6 +1926,10 @@ class AsyncMessagesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SendMessageResponse:
         """
+        To retry safely without sending a second email, pass an optional `Idempotency-Key` header:
+        1 to 256 characters from `A-Z a-z 0-9 - . _ ~`. Other characters, such as `:` or `@`, are
+        not allowed. See [Idempotent Requests](/idempotency).
+
         **CLI:**
         ```bash
         agentmail inboxes messages reply-all --inbox-id <inbox_id> --message-id <message_id> --text "Reply text"
@@ -1992,6 +2020,10 @@ class AsyncMessagesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SendMessageResponse:
         """
+        To retry safely without sending a second email, pass an optional `Idempotency-Key` header:
+        1 to 256 characters from `A-Z a-z 0-9 - . _ ~`. Other characters, such as `:` or `@`, are
+        not allowed. See [Idempotent Requests](/idempotency).
+
         **CLI:**
         ```bash
         agentmail inboxes messages forward --inbox-id <inbox_id> --message-id <message_id> --to recipient@example.com

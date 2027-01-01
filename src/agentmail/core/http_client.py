@@ -29,13 +29,6 @@ def _parse_retry_after(response_headers: httpx.Headers) -> typing.Optional[float
 
     Inspired by the urllib3 retry implementation.
     """
-    retry_after_ms = response_headers.get("retry-after-ms")
-    if retry_after_ms is not None:
-        try:
-            return int(retry_after_ms) / 1000 if retry_after_ms > 0 else 0
-        except Exception:
-            pass
-
     retry_after = response_headers.get("retry-after")
     if retry_after is None:
         return None
@@ -90,30 +83,38 @@ def _parse_x_ratelimit_reset(response_headers: httpx.Headers) -> typing.Optional
         delay = reset_time - time.time()
         if delay > 0:
             return delay
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, OverflowError):
         pass
 
     return None
 
 
-def _retry_timeout(response: httpx.Response, retries: int) -> float:
-    """
-    Determine the amount of time to wait before retrying a request.
-    This function begins by trying to parse a retry-after header from the response, and then proceeds to use exponential backoff
-    with a jitter to determine the number of seconds to wait.
-    """
-
-    # 1. Check Retry-After header first
+def _retry_timeout(response: httpx.Response, retries: int) -> typing.Optional[float]:
+    """Return the retry delay, or None if a 429 requires a longer wait than we allow."""
     retry_after = _parse_retry_after(response.headers)
-    if retry_after is not None and retry_after > 0:
-        return min(retry_after, MAX_RETRY_DELAY_SECONDS)
+    if response.status_code == 429:
+        # Prefer the standard header. HTTPX returns header values as strings.
+        if not retry_after:
+            milliseconds = response.headers.get("retry-after-ms", "").strip()
+            if re.fullmatch(r"[0-9]+", milliseconds):
+                retry_after = float(milliseconds) / 1000
 
-    # 2. Check X-RateLimit-Reset header (with positive jitter)
-    ratelimit_reset = _parse_x_ratelimit_reset(response.headers)
-    if ratelimit_reset is not None:
-        return _add_positive_jitter(min(ratelimit_reset, MAX_RETRY_DELAY_SECONDS))
+        delay = retry_after or _parse_x_ratelimit_reset(response.headers)
+        if delay:
+            # Return the original response rather than retrying before the server permits.
+            if delay > MAX_RETRY_DELAY_SECONDS:
+                return None
+            # Spread synchronized clients without adding more than one second.
+            window = min(delay * JITTER_FACTOR, 1.0, MAX_RETRY_DELAY_SECONDS - delay)
+            return delay + random() * window
+    else:
+        if retry_after:
+            return min(retry_after, MAX_RETRY_DELAY_SECONDS)
+        ratelimit_reset = _parse_x_ratelimit_reset(response.headers)
+        if ratelimit_reset is not None:
+            return _add_positive_jitter(min(ratelimit_reset, MAX_RETRY_DELAY_SECONDS))
 
-    # 3. Fall back to exponential backoff (with symmetric jitter)
+    # Fall back to exponential backoff (with symmetric jitter)
     backoff = min(INITIAL_RETRY_DELAY_SECONDS * pow(2.0, retries), MAX_RETRY_DELAY_SECONDS)
     return _add_symmetric_jitter(backoff)
 
@@ -377,9 +378,10 @@ class HttpClient:
         )
 
         max_retries: int = request_options.get("max_retries", 2) if request_options is not None else 2
-        if _should_retry(response=response):
-            if retries < max_retries:
-                time.sleep(_retry_timeout(response=response, retries=retries))
+        if retries < max_retries and _should_retry(response=response):
+            delay = _retry_timeout(response=response, retries=retries)
+            if delay is not None:
+                time.sleep(delay)
                 return self.request(
                     path=path,
                     method=method,
@@ -640,9 +642,10 @@ class AsyncHttpClient:
         )
 
         max_retries: int = request_options.get("max_retries", 2) if request_options is not None else 2
-        if _should_retry(response=response):
-            if retries < max_retries:
-                await asyncio.sleep(_retry_timeout(response=response, retries=retries))
+        if retries < max_retries and _should_retry(response=response):
+            delay = _retry_timeout(response=response, retries=retries)
+            if delay is not None:
+                await asyncio.sleep(delay)
                 return await self.request(
                     path=path,
                     method=method,
